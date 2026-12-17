@@ -1,0 +1,20 @@
+# Decisions — Turnera Pro
+
+Short records of decisions that are costly to reverse. Newest first.
+
+## 2026-12-17 — Public repo; frontend on GitHub Pages
+- Context: the frontend is a static Angular SPA. GitHub Pages on a free account only publishes from public repositories.
+- Options: (a) public repo + GitHub Pages; (b) private repo + Cloudflare Pages, Netlify or Vercel free tier.
+- Decision: (a). Public repo, CI and deploy in GitHub Actions, frontend on GitHub Pages. First chosen private + Cloudflare, changed the same day: it is a lab, it doubles as portfolio, and it avoids an extra account.
+- Consequences: everything in the repo is public: never commit secrets (Supabase service role key, DB password, `.env`). The Supabase anon key may appear in the built frontend by design; access is enforced by RLS. SPA deep links need a `404.html` copy of `index.html` (or hash routing) and the right `--base-href`. Visibility can be changed later; switching to private would require another host.
+
+## 2026-12-17 — Supabase (PostgreSQL + Auth) without an own backend
+- Context: 8–12 hour budget; the owner wants the full flow running, not specifically to practice backend.
+- Options: (a) .NET Minimal API + PostgreSQL; (b) Angular talking directly to Supabase, with rules in PostgreSQL (constraints, RLS, a few RPC functions).
+- Decision: (b). Angular + Supabase. Business rules live in the database: an exclusion constraint prevents overlaps; RLS restricts tables to the authenticated owner; the public side only uses `security definer` RPC functions.
+- Consequences: faster and with no server to host; code is tied to Supabase (supabase-js, Auth, RLS). Future payments or webhooks would need Supabase Edge Functions or an own backend. Revisit if logic outgrows SQL. Free tier limits (e.g. project pausing on inactivity) to be checked in B2 (H).
+
+## 2026-12-17 — No local Supabase stack
+- Context: Docker is not installed on the dev machine (checked 2026-12-17); the local Supabase stack needs it.
+- Decision: work against a cloud Supabase project; schema changes only as migration files applied with the Supabase CLI (via `npx`). Which CLI commands work without Docker is verified in B2 (H).
+- Consequences: no local DB tests out of the box; B3 defines how the SQL rules are tested.
