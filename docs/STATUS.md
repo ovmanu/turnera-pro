@@ -10,11 +10,19 @@ Planning done: product, backlog and decisions written. Repo: https://github.com/
 
 ## Next step
 
-Finish B4: owner creates their Auth user, disables sign-ups and is added to `owners` (manual steps). Then stop at R1 (owner review).
+R1 (owner review of B2-B4) in progress; the owner reviews on another day. Work is on local branch `b4-security` (includes `b3-db-rules`), not merged into `main`. After the review: apply decisions in a new migration, merge into `main`, push (closes #3, #4).
+
+B4 still open: owner Auth user not created (Supabase Auth incident on 2026-12-17, intermittent 526 errors; dashboard "Create user" failed). Sign-ups already disabled. Needed before B8. Then add the user to `owners` (DB write, needs owner OK).
 
 ## Blockers and questions for product
 
-- None.
+Decisions for R1 (proposed: 1 yes, 2 yes, 3 keep, 4 keep, 5 yes):
+1. Owner cannot add appointments by hand (phone bookings); Express could. Proposal: `book_appointment` (B6) also callable by the owner.
+2. Cancelling an appointment that already started is only blocked by the UI (B9). Proposal: enforce in the DB.
+3. SQL tests run against the only (production) project, rolled back. Alternative: second free project for development.
+4. `owners.user_id` has no FK to `auth.users` (so tests can use synthetic ids); deleted users leave orphan rows.
+5. Advisor WARN on Supabase's `rls_auto_enable()`. Proposal: revoke EXECUTE from anon/authenticated.
+Also noted: fixed business time zone (America/Argentina/Buenos_Aires); phone validated by length only.
 
 ## Open issues and temporary shortcuts
 
