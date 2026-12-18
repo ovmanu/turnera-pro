@@ -6,6 +6,8 @@
   Reads items with the format "- [ ] <ID> <title> (~h) - acceptance: <criteria>"
   from the "Now" and "Next" sections. For each item without an issue whose title
   starts with "<ID> ", it creates one, and optionally adds it to a GitHub Project.
+  With -ProjectNumber, existing issues missing from the project are added too
+  (re-run to repair a board: item-add was once seen to exit 0 without persisting).
   Ticked items ([x]) and the "Proposed" section are ignored. Existing issues are
   never edited or closed: BACKLOG.md stays the source of truth.
 
@@ -55,7 +57,14 @@ if ($Apply) {
     if ($LASTEXITCODE -ne 0) { throw 'GitHub CLI is not logged in. Run: gh auth login' }
     $json = gh issue list --repo $Repo --state all --limit 500 --json number,title,url
     if ($LASTEXITCODE -ne 0) { throw "Could not list issues of $Repo." }
-    $existing = @($json | Out-String | ConvertFrom-Json)
+    # ForEach-Object unrolls the array: in PS 5.1 ConvertFrom-Json emits it as a single object.
+    $existing = @(($json | Out-String | ConvertFrom-Json) | ForEach-Object { $_ })
+    $onBoard = @()
+    if ($ProjectNumber) {
+        $boardJson = gh project item-list $ProjectNumber --owner $owner --limit 500 --format json
+        if ($LASTEXITCODE -ne 0) { throw "Could not list items of project $ProjectNumber." }
+        $onBoard = @(($boardJson | Out-String | ConvertFrom-Json).items | ForEach-Object { $_.content.url })
+    }
 } else {
     Write-Host "DRY-RUN (no GitHub calls). Use -Apply to create issues in $Repo." -ForegroundColor Yellow
 }
@@ -67,6 +76,11 @@ foreach ($item in $items) {
     if ($match) {
         Write-Host "[skip] $title (exists: #$($match.number))"
         $skipped++
+        if ($ProjectNumber -and ($onBoard -notcontains $match.url)) {
+            gh project item-add $ProjectNumber --owner $owner --url $match.url | Out-Null
+            if ($LASTEXITCODE -eq 0) { Write-Host "  [added to project] $($match.url)" }
+            else { Write-Warning "Could not add to project ${ProjectNumber}: $($match.url)" }
+        }
         continue
     }
     $body = "**Acceptance:** $($item.Acceptance)`n`nSource of truth: ``docs/BACKLOG.md`` ($($item.Id))."

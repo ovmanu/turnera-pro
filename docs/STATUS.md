@@ -6,7 +6,7 @@ Planned: 2026-12-17 · Budget: 8–12 effective hours · Used: 0 h
 
 ## Current state
 
-Planning done: product, backlog and decisions written. No code yet; `verify.ps1` not run (nothing to verify).
+Planning done: product, backlog and decisions written. Repo: https://github.com/ovmanu/turnera-pro (public). Board: https://github.com/users/ovmanu/projects/2 with issues #1-#12 = B1-B12. No code yet; `verify.ps1` not run (nothing to verify).
 
 ## Next step
 
@@ -14,7 +14,7 @@ B1.
 
 ## Blockers and questions for product
 
-- GitHub CLI is not logged in on this machine (`gh auth login` pending, by the owner).
+- None.
 
 ## Open issues and temporary shortcuts
 
