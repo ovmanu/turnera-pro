@@ -10,7 +10,7 @@ Planning done: product, backlog and decisions written. Repo: https://github.com/
 
 ## Next step
 
-B2 (needs the owner to create the Supabase project).
+B2 in progress: Supabase project created (see `DECISIONS.md`), `supabase/` initialized with CLI 3.7.0 (`npx supabase@3.7.0`). Next: owner runs `login` and `link` (DB password typed by the owner), then first migration.
 
 ## Blockers and questions for product
 
