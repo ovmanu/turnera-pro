@@ -4,7 +4,8 @@
 
 .DESCRIPTION
   Each test file is a single DO block that always ends with an exception, so every change
-  it makes is rolled back. A file passes only if its output contains DB_TESTS_PASSED;
+  it makes is rolled back. A file passes only if the database reports
+  "ERROR: P0001: DB_TESTS_PASSED";
   any other error (FAIL n, constraint missing, permission) is a failure.
 
   The Supabase CLI asks for confirmation before running SQL that can write on a hosted
@@ -31,7 +32,8 @@ foreach ($file in $files) {
     $cliArgs = @('-y', $cli, 'db', 'query', '--remote', '--file', $relative)
     if ($Yes) { $cliArgs += '--yes' }
     $output = (& npx @cliArgs 2>&1 | Out-String)
-    if ($output -match 'DB_TESTS_PASSED') {
+    # Match the database error (SQLSTATE P0001), not any echo of the SQL text.
+    if ($output -match 'ERROR:\s+P0001: DB_TESTS_PASSED') {
         Write-Host "[PASS] $($file.Name)" -ForegroundColor Green
     } else {
         Write-Host "[FAIL] $($file.Name)" -ForegroundColor Red

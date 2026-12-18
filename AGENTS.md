@@ -33,6 +33,7 @@ Small experiment (a few hours, one conversation): a single `README.md` with sect
 - Lint (angular-eslint + Prettier check): `cd web; npm run lint`; format: `npm run format`
 - Run locally: `cd web; npm start` (http://localhost:4200)
 - Full verification: `./scripts/verify.ps1`
+- DB tests (hosted project, rolled back, needs owner consent): `./scripts/test-db.ps1 -Yes`
 
 ## Factory context
 
