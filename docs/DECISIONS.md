@@ -23,5 +23,6 @@ Short records of decisions that are costly to reverse. Newest first.
 
 ## 2026-12-17 — No local Supabase stack
 - Context: Docker is not installed on the dev machine (checked 2026-12-17); the local Supabase stack needs it.
-- Decision: work against a cloud Supabase project; schema changes only as migration files applied with the Supabase CLI (via `npx`). Which CLI commands work without Docker is verified in B2 (H).
+- Decision: work against a cloud Supabase project; schema changes only as migration files applied with the Supabase CLI, pinned as `npx supabase@3.7.0`.
+- Verified without Docker (2026-12-17): `init`, `link`, `migration new`, `migration list --remote`, `db push --remote [--dry-run]`, `db query --remote --read-only`. Without `--remote`, commands target the local stack and fail. Changes to the hosted DB ask for confirmation; from an agent they need `--yes`, used only after the owner approves each change.
 - Consequences: no local DB tests out of the box; B3 defines how the SQL rules are tested.

@@ -2,15 +2,15 @@
 
 Owner: **development session**. Updated at the end of every session.
 
-Planned: 2026-12-17 · Budget: 8–12 effective hours · Used: ~0.5 h
+Planned: 2026-12-17 · Budget: 8–12 effective hours · Used: ~1.5 h
 
 ## Current state
 
-Planning done: product, backlog and decisions written. Repo: https://github.com/ovmanu/turnera-pro (public). Board: https://github.com/users/ovmanu/projects/2 with issues #1-#12 = B1-B12. B1 done: Angular 22 app in `web/` (empty shell with header and router). Last `verify.ps1` (2026-12-17): PASS build, test, lint, npm audit, gitleaks; SKIP .NET (no solution, expected).
+Planning done: product, backlog and decisions written. Repo: https://github.com/ovmanu/turnera-pro (public). Board: https://github.com/users/ovmanu/projects/2 with issues #1-#12 = B1-B12. B1 done: Angular 22 app in `web/` (empty shell with header and router). B2 done: Supabase project linked; migration `create_schema` applied (services, business_hours, appointments; RLS on, no policies, no grants: verified with a read-only query). Last `verify.ps1` (2026-12-17): PASS build, test, lint, npm audit, gitleaks; SKIP .NET (no solution, expected).
 
 ## Next step
 
-B2 in progress: Supabase project created (see `DECISIONS.md`), `supabase/` initialized with CLI 3.7.0 (`npx supabase@3.7.0`). Next: owner runs `login` and `link` (DB password typed by the owner), then first migration.
+B3 (rules in the database: exclusion constraint and SQL tests).
 
 ## Blockers and questions for product
 
@@ -25,8 +25,9 @@ B2 in progress: Supabase project created (see `DECISIONS.md`), `supabase/` initi
 | Date | Hours | What |
 |---|---|---|
 | 2026-12-17 | ~0.5 | Planning, repo, board, B1 (approximate) |
+| 2026-12-17 | ~1 | B2: Supabase account/project, CLI, schema (approximate) |
 
-Total effective hours: ~0.5
+Total effective hours: ~1.5
 
 ## Commercial evaluation
 
