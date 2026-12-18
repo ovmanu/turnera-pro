@@ -43,7 +43,8 @@ foreach ($line in $lines) {
     if ($line -match $itemPattern) {
         if ($Matches[1] -eq 'x') { continue }
         $items.Add([pscustomobject]@{ Id = $Matches[2]; Title = $Matches[3]; Acceptance = $Matches[4] })
-    } elseif ($line -match '^- \[') {
+    } elseif ($line -match '^- \[( |x)\] B\d+') {
+        # R items (owner review checkpoints) are not mirrored; malformed B items are reported.
         Write-Warning "Line not recognized as a backlog item, skipped: $line"
     }
 }

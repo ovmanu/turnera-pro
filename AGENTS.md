@@ -30,7 +30,7 @@ Small experiment (a few hours, one conversation): a single `README.md` with sect
 - Angular 22 (standalone, zoneless, strict), Vitest, angular-eslint. Node `^22.22.3 || ^24.15.0 || >=26`.
 - Build: `cd web; npm run build`
 - Test: `cd web; npm test -- --watch=false`
-- Lint: `cd web; npm run lint`
+- Lint (angular-eslint + Prettier check): `cd web; npm run lint`; format: `npm run format`
 - Run locally: `cd web; npm start` (http://localhost:4200)
 - Full verification: `./scripts/verify.ps1`
 
@@ -52,6 +52,7 @@ Non-negotiable:
 
 ## Product-specific rules
 
+- One short branch per backlog item (e.g. `b3-db-rules`), merged into `main` when the owner approves the push.
 - Booking rules follow Turnera Express (`D:\Factory\labs\turnera-express\README.md`): half-open intervals, cancelled appointments are kept and free the slot, appointments store a service snapshot, errors return stable `{ code }` values.
 - Business rules live in the database (constraints, RLS, RPC). The frontend never decides availability on its own.
 - The anon key is public by design; the service role key never goes into the repo or the frontend.
