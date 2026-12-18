@@ -8,11 +8,10 @@ Item format: `- [ ] <ID> <title> (~h) — acceptance: <verifiable criteria>`. Pr
 
 ## Now (current increment)
 
-- [ ] B1 Repo and Angular scaffold (~0.5h) — acceptance: git repo with `.gitignore` (including `.env*` and Supabase local files; the repo is public); Angular app in `web/` (standalone, strict); `npm run build`, `npm test` and `npm run lint` pass; `scripts/verify.ps1` passes; README says how to run it.
+- [ ] B2 Supabase project and schema (~1.5h) — acceptance: cloud project created; migrations under `supabase/migrations/` create `services` (name, duration, price, active), `business_hours` (weekday, open, close) and `appointments` (service snapshot: name, duration, price; customer name and phone; `starts_at`/`ends_at` as `timestamptz`; status active/cancelled); the CLI applies them to the project; which CLI commands work without Docker and the free-tier limits are written down in `DECISIONS.md`.
 
 ## Next (approved, ordered)
 
-- [ ] B2 Supabase project and schema (~1.5h) — acceptance: cloud project created; migrations under `supabase/migrations/` create `services` (name, duration, price, active), `business_hours` (weekday, open, close) and `appointments` (service snapshot: name, duration, price; customer name and phone; `starts_at`/`ends_at` as `timestamptz`; status active/cancelled); the CLI applies them to the project; which CLI commands work without Docker and the free-tier limits are written down in `DECISIONS.md`.
 - [ ] B3 Rules in the database (~1.5h) — acceptance: exclusion constraint makes two active appointments with overlapping `[starts_at, ends_at)` impossible (touching ends is not a conflict; cancelled ones do not count); checks reject `ends_at <= starts_at`; an automated SQL test script proves both cases and is runnable from `verify.ps1` or documented as a manual step.
 - [ ] B4 Security: RLS and owner (~1h) — acceptance: RLS enabled on every table; only the authenticated owner can read/write tables; the anonymous role cannot select appointments (checked with the anon key); public sign-ups disabled; the owner user created by hand.
 - [ ] B5 Available slots function (~1h) — acceptance: RPC `get_available_slots(service_id, date)` callable by anon returns start times every 15 min inside business hours, excluding overlaps with active appointments and past times; business time zone fixed (America/Argentina/Buenos_Aires, H); returns no customer data.
@@ -34,4 +33,4 @@ Item format: `- [ ] <ID> <title> (~h) — acceptance: <verifiable criteria>`. Pr
 
 ## Done
 
-_Nothing yet._
+- [x] B1 Repo and Angular scaffold — 2026-12-17

@@ -27,9 +27,11 @@ Small experiment (a few hours, one conversation): a single `README.md` with sect
 ## Stack and commands
 
 - Stack: Angular (`web/`) + Supabase (PostgreSQL, Auth, RLS, RPC functions; migrations in `supabase/migrations/`). No own backend. See `docs/DECISIONS.md`.
-- Build: `cd web; npm run build` (set up in B1)
-- Test: `cd web; npm test` (set up in B1)
-- Run locally: `cd web; npm start` (set up in B1)
+- Angular 22 (standalone, zoneless, strict), Vitest, angular-eslint. Node `^22.22.3 || ^24.15.0 || >=26`.
+- Build: `cd web; npm run build`
+- Test: `cd web; npm test -- --watch=false`
+- Lint: `cd web; npm run lint`
+- Run locally: `cd web; npm start` (http://localhost:4200)
 - Full verification: `./scripts/verify.ps1`
 
 ## Factory context
