@@ -1,6 +1,8 @@
 import {
   addDays,
   businessDayRange,
+  businessWeekdayAndMinutes,
+  timeToMinutes,
   businessToday,
   formatBusinessDate,
   formatLongDate,
@@ -43,5 +45,26 @@ describe('businessDayRange', () => {
       end: '2030-01-08T03:00:00.000Z',
     });
     expect(businessDayRange('2030-12-31').end).toBe('2031-01-01T03:00:00.000Z');
+  });
+});
+
+describe('weekday helpers', () => {
+  it('gives weekday and minutes in business time', () => {
+    expect(businessWeekdayAndMinutes('2030-01-07T12:00:00Z')).toEqual({
+      weekday: 1,
+      minutes: 540,
+      date: '2030-01-07',
+    });
+    // 02:00Z is still the previous evening (Sunday 23:00) in Buenos Aires.
+    expect(businessWeekdayAndMinutes('2030-01-07T02:00:00Z')).toEqual({
+      weekday: 0,
+      minutes: 1380,
+      date: '2030-01-06',
+    });
+  });
+
+  it('converts HH:MM and HH:MM:SS to minutes', () => {
+    expect(timeToMinutes('09:30')).toBe(570);
+    expect(timeToMinutes('18:00:00')).toBe(1080);
   });
 });

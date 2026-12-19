@@ -1,0 +1,180 @@
+<section class="card">
+  <div class="top">
+    <h2>Ajustes</h2>
+    <a routerLink="/admin">Volver a la agenda</a>
+  </div>
+
+  @switch (state()) {
+    @case ('loading') {
+      <p class="muted">Cargando ajustes…</p>
+    }
+    @case ('error') {
+      <p class="error">No pudimos cargar los ajustes.</p>
+      <button type="button" (click)="load()">Reintentar</button>
+    }
+    @default {
+      <h3>Servicios</h3>
+      @if (servicesMessage()) {
+        <p class="error" role="alert">{{ servicesMessage() }}</p>
+      }
+      @if (services().length === 0) {
+        <p class="muted">Todavía no hay servicios.</p>
+      }
+      <ul class="list">
+        @for (s of services(); track s.id) {
+          <li class="item" [class.inactive]="!s.active">
+            <div>
+              <strong>{{ s.name }}</strong>
+              @if (!s.active) {
+                <span class="badge">Inactivo</span>
+              }
+              <br />
+              <span class="muted">{{ s.duration_minutes }} min · {{ formatPrice(s.price) }}</span>
+            </div>
+            @if (deleting() === s.id) {
+              <div class="actions" role="group" aria-label="Confirmar borrado">
+                <span>¿Borrar “{{ s.name }}”?</span>
+                <button type="button" class="danger" [disabled]="busy()" (click)="confirmDelete()">
+                  Sí, borrar
+                </button>
+                <button type="button" (click)="deleting.set(null)">No</button>
+              </div>
+            } @else {
+              <div class="actions">
+                <button type="button" [disabled]="busy()" (click)="editService(s)">Editar</button>
+                <button type="button" [disabled]="busy()" (click)="toggleActive(s)">
+                  {{ s.active ? 'Desactivar' : 'Activar' }}
+                </button>
+                <button type="button" [disabled]="busy()" (click)="askDelete(s.id)">Borrar</button>
+              </div>
+            }
+          </li>
+        }
+      </ul>
+
+      @if (editing() === null) {
+        <button type="button" (click)="newService()">Nuevo servicio</button>
+      } @else {
+        <form class="subcard" (submit)="$event.preventDefault(); saveService()">
+          <h4>{{ editing() === 0 ? 'Nuevo servicio' : 'Editar servicio' }}</h4>
+          <label class="field">
+            <span>Nombre</span>
+            <input
+              name="name"
+              maxlength="100"
+              required
+              [value]="formName()"
+              (input)="formName.set($any($event.target).value)"
+            />
+          </label>
+          <label class="field">
+            <span>Duración (minutos)</span>
+            <input
+              name="duration"
+              type="number"
+              min="5"
+              max="480"
+              step="5"
+              required
+              [value]="formDuration()"
+              (input)="formDuration.set($any($event.target).value)"
+            />
+          </label>
+          <label class="field">
+            <span>Precio (ARS)</span>
+            <input
+              name="price"
+              type="number"
+              min="0"
+              step="1"
+              required
+              [value]="formPrice()"
+              (input)="formPrice.set($any($event.target).value)"
+            />
+          </label>
+          @if (editing() !== 0) {
+            <p class="muted">
+              Los turnos ya reservados conservan el nombre, la duración y el precio de cuando se
+              reservaron.
+            </p>
+          }
+          <div class="actions">
+            <button type="submit" class="primary" [disabled]="busy()">Guardar</button>
+            <button type="button" [disabled]="busy()" (click)="cancelEdit()">Cancelar</button>
+          </div>
+        </form>
+      }
+
+      <h3>Horarios semanales</h3>
+      @if (hoursMessage()) {
+        <p class="error" role="alert">{{ hoursMessage() }}</p>
+      }
+      <ul class="list">
+        @for (d of days(); track d.weekday) {
+          <li class="item">
+            <label class="check">
+              <input
+                type="checkbox"
+                [checked]="d.open"
+                (change)="updateDay(d.weekday, { open: $any($event.target).checked })"
+              />
+              {{ d.label }}
+            </label>
+            @if (d.open) {
+              <div class="actions">
+                <input
+                  type="time"
+                  [attr.aria-label]="d.label + ' apertura'"
+                  [value]="d.opens"
+                  (change)="updateDay(d.weekday, { opens: $any($event.target).value })"
+                />
+                <span>a</span>
+                <input
+                  type="time"
+                  [attr.aria-label]="d.label + ' cierre'"
+                  [value]="d.closes"
+                  (change)="updateDay(d.weekday, { closes: $any($event.target).value })"
+                />
+              </div>
+            } @else {
+              <span class="muted">Cerrado</span>
+            }
+          </li>
+        }
+      </ul>
+      <button type="button" class="primary" [disabled]="busy()" (click)="saveHours()">
+        Guardar horarios
+      </button>
+
+      @if (outside().length > 0) {
+        <div class="subcard" role="status">
+          <h4>Turnos fuera del horario actual</h4>
+          <p class="muted">
+            Se mantienen tal como están. Si hace falta, cancelalos desde la agenda.
+          </p>
+          <ul class="list">
+            @for (a of outside(); track a.id) {
+              <li>
+                {{ formatLongDate(a.starts_at) }}, {{ formatTime(a.starts_at) }} ·
+                {{ a.service_name }} · {{ a.customer_name }}
+              </li>
+            }
+          </ul>
+        </div>
+      }
+
+      <h3>Intervalo entre turnos</h3>
+      @if (stepMessage()) {
+        <p class="error" role="alert">{{ stepMessage() }}</p>
+      }
+      <label class="field">
+        <span>Los turnos empiezan cada</span>
+        <select [disabled]="busy()" (change)="saveStep($any($event.target).value)">
+          <option value="15" [selected]="step() === 15">15 minutos</option>
+          <option value="30" [selected]="step() === 30">30 minutos</option>
+        </select>
+      </label>
+      <p class="muted">Solo afecta a las reservas nuevas; los turnos existentes no cambian.</p>
+    }
+  }
+</section>
