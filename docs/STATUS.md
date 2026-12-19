@@ -12,10 +12,10 @@ Planning done: product, backlog and decisions written. Repo: https://github.com/
 
 B7 merged into `main` (PR #17). R2 external review received (`D:\Factory\Turnera-Pro-R2 - Devolución para Claudio.md`: no critical findings, 7 important, 8 minor). R2-fix on local branch `r2-fix` (not pushed):
 - Frontend done: controls locked while booking (I1); `INVALID_SERVICE` clears the slot and the form needs service and slot (I2); cleared date input keeps the previous date (M1); `submit()` uses `canSubmit()` and incomplete data never calls the API (M6); an unknown booking error now says the result is uncertain and refreshes the slots (I4). 30 unit tests (4 new regression tests).
-- SQL tests edited, **written but not run** (hosted DB, needs owner consent for `test-db.ps1 -Yes`): `IS DISTINCT FROM` in the assertions (M4), catalog order check (M5), 45 min on a 09:10 grid regression case, and anon / non-owner / owner parity for `list_active_services` and `get_available_slots` (I5, partial: `book_appointment` already covered).
+- SQL tests edited; `test-db.ps1 -Yes` (2026-12-19, owner approved): all 5 files PASS, data rolled back: `IS DISTINCT FROM` in the assertions (M4), catalog order check (M5), 45 min on a 09:10 grid regression case, and anon / non-owner / owner parity for `list_active_services` and `get_available_slots` (I5, partial: `book_appointment` already covered).
 - Not done, on purpose: I3 (reconfirm price/duration changes; decide with product before B10), I6 (concurrency test preparation; before the next run on an active demo), I7 (required checks in CI; B11), M2, M3, M7 (small; propose to fold into B11/B12). Real end-to-end booking still unchecked (needs a service and hours in Supabase).
 
-Next: owner approves running `test-db.ps1 -Yes`, then push/PR/merge of `r2-fix`; owner closes R2; then B8.
+Next: merge of `r2-fix` (PR); owner closes R2; then B8.
 
 ## Blockers and questions for product
 
