@@ -1,0 +1,166 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
+import {
+  addDays,
+  BOOKING_HORIZON_DAYS,
+  businessToday,
+  formatBusinessDate,
+  formatLongDate,
+  formatPrice,
+  formatTime,
+} from '../core/business-time';
+import { BookingApi, BookingError, Confirmation, Service } from './booking-api';
+
+type LoadState = 'loading' | 'ready' | 'error';
+
+const errorMessages: Record<string, string> = {
+  SLOT_TAKEN: 'Ese horario se acaba de ocupar. Elegí otro de la lista actualizada.',
+  PAST: 'Ese horario ya pasó. Elegí otro de la lista actualizada.',
+  OUTSIDE_HOURS: 'Ese horario ya no está disponible. Elegí otro de la lista actualizada.',
+  INVALID_SERVICE: 'Ese servicio ya no está disponible. Elegí otro.',
+  INVALID_INPUT: 'Revisá los datos: nombre de 1 a 100 caracteres y un teléfono de 8 a 15 dígitos.',
+  UNKNOWN: 'No pudimos completar la operación. Revisá tu conexión e intentá de nuevo.',
+};
+
+/** Public booking page: service -> date -> free slot -> name and phone -> confirmation. */
+@Component({
+  selector: 'app-booking-page',
+  templateUrl: './booking-page.html',
+  styleUrl: './booking-page.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class BookingPage implements OnInit {
+  private readonly api = inject(BookingApi);
+
+  readonly minDate = businessToday();
+  readonly maxDate = addDays(this.minDate, BOOKING_HORIZON_DAYS);
+
+  readonly services = signal<Service[]>([]);
+  readonly servicesState = signal<LoadState>('loading');
+  readonly service = signal<Service | null>(null);
+  readonly date = signal(this.minDate);
+  readonly slots = signal<string[]>([]);
+  readonly slotsState = signal<LoadState>('ready');
+  readonly slot = signal<string | null>(null);
+  readonly customerName = signal('');
+  readonly customerPhone = signal('');
+  readonly submitting = signal(false);
+  readonly message = signal<string | null>(null);
+  readonly confirmation = signal<Confirmation | null>(null);
+
+  readonly canSubmit = computed(
+    () =>
+      !!this.service() &&
+      !!this.slot() &&
+      this.customerName().trim().length > 0 &&
+      this.customerPhone().trim().length > 0 &&
+      !this.submitting(),
+  );
+
+  readonly formatTime = formatTime;
+  readonly formatLongDate = formatLongDate;
+  readonly formatBusinessDate = formatBusinessDate;
+  readonly formatPrice = formatPrice;
+
+  // Guards against answers arriving out of order when the user changes service or date fast.
+  private slotsRequest = 0;
+
+  ngOnInit(): void {
+    void this.loadServices();
+  }
+
+  async loadServices(): Promise<void> {
+    this.servicesState.set('loading');
+    try {
+      this.services.set(await this.api.listServices());
+      this.servicesState.set('ready');
+    } catch {
+      this.servicesState.set('error');
+    }
+  }
+
+  selectService(service: Service): void {
+    this.service.set(service);
+    this.message.set(null);
+    void this.loadSlots();
+  }
+
+  changeDate(value: string): void {
+    if (!value) return;
+    this.date.set(value);
+    this.message.set(null);
+    void this.loadSlots();
+  }
+
+  selectSlot(slot: string): void {
+    this.slot.set(slot);
+    this.message.set(null);
+  }
+
+  async loadSlots(): Promise<void> {
+    const service = this.service();
+    if (!service) return;
+    const request = ++this.slotsRequest;
+    this.slot.set(null);
+    this.slotsState.set('loading');
+    try {
+      const slots = await this.api.getSlots(service.id, this.date());
+      if (request !== this.slotsRequest) return;
+      this.slots.set(slots);
+      this.slotsState.set('ready');
+    } catch (error) {
+      if (request !== this.slotsRequest) return;
+      this.slots.set([]);
+      this.slotsState.set('error');
+      if (error instanceof BookingError && error.code === 'INVALID_SERVICE') {
+        this.message.set(errorMessages['INVALID_SERVICE']);
+        this.service.set(null);
+        void this.loadServices();
+      }
+    }
+  }
+
+  async submit(): Promise<void> {
+    const service = this.service();
+    const slot = this.slot();
+    if (!service || !slot || this.submitting()) return;
+    this.submitting.set(true);
+    this.message.set(null);
+    try {
+      const confirmation = await this.api.book(
+        service.id,
+        slot,
+        this.customerName(),
+        this.customerPhone(),
+      );
+      this.confirmation.set(confirmation);
+    } catch (error) {
+      const code = error instanceof BookingError ? error.code : 'UNKNOWN';
+      this.message.set(errorMessages[code]);
+      if (code === 'SLOT_TAKEN' || code === 'PAST' || code === 'OUTSIDE_HOURS') {
+        await this.loadSlots();
+      } else if (code === 'INVALID_SERVICE') {
+        this.service.set(null);
+        this.slots.set([]);
+        await this.loadServices();
+      }
+    } finally {
+      this.submitting.set(false);
+    }
+  }
+
+  startOver(): void {
+    this.confirmation.set(null);
+    this.slot.set(null);
+    this.customerName.set('');
+    this.customerPhone.set('');
+    this.message.set(null);
+    void this.loadSlots();
+  }
+}

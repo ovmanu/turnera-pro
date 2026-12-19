@@ -2,7 +2,7 @@
 
 Owner: **development session**. Updated at the end of every session.
 
-Planned: 2026-12-17 · Budget: 8–12 effective hours · Used: ~4.5 h
+Planned: 2026-12-17 · Budget: 8–12 effective hours · Used: ~6.25 h
 
 ## Current state
 
@@ -10,7 +10,9 @@ Planning done: product, backlog and decisions written. Repo: https://github.com/
 
 ## Next step
 
-B6 done (2026-12-19) on branch `b6-booking`: migration `b6_booking` applied; `test-db.ps1 -Yes`: 5/5 files PASS; `test-concurrency.ps1 -Yes` (5 parallel anon bookings of one slot through the API): 1 confirmed, 4 `SLOT_TAKEN`, 1 row stored, test data cleaned up (DB verified empty: 0 services, 0 hours, 0 appointments). Waiting for owner approval to push, open and merge the PR. Next: B7 (public booking page), then R2.
+B7 done on local branch `b7-public-page` (not pushed): `@supabase/supabase-js` 2.120.1; `web/src/app/core/` (client, public config, business-time helpers); `web/src/app/booking/` (`BookingApi`, `BookingPage` at `/`); 26 unit tests (BookingPage with mocked API, BookingApi error mapping, business-time); `.gitleaks.toml` allows only `sb_publishable_` keys and the git-ignored `.angular/cache/`. `verify.ps1` 2026-12-19: PASS build, test, lint, audit, gitleaks; SKIP .NET. Browser check (desktop and 375 px): real empty-catalog state against the hosted DB (read-only RPC); full flow (service, date, slot, data, SLOT_TAKEN message and refresh, confirmation) with `fetch` mocked in the tab, because the hosted DB is empty and nothing was written to it. A real end-to-end booking is still unchecked: it needs a service and business hours added by the owner in the Supabase Table Editor.
+
+Next: owner approves push, PR to `main` (closes #7) and merge. Then **R2 (owner review: structure of `core/` and `booking/`, Supabase access pattern, hours)**; stop there.
 
 ## Blockers and questions for product
 
@@ -22,7 +24,7 @@ B6 done (2026-12-19) on branch `b6-booking`: migration `b6_booking` applied; `te
 - Supabase advisors (2026-12-19, after R1-fix): the `rls_auto_enable()` WARN is gone; one WARN left, "Leaked password protection disabled" (Auth). Review in R3 (plan availability not verified).
 - Supabase advisors after B5: `anon/authenticated_security_definer_function_executable` WARN on `list_active_services` and `get_available_slots`: intended (public RPCs, see `DECISIONS.md`).
 - `verify.ps1` fix still to be proposed to the `SoftwareFactory` template (same code).
-- Publishable key in the frontend (B7/B11) will be flagged by gitleaks `generic-api-key`; decide then how to allow that one public value without weakening the rules.
+- Publishable key allowlisted in `.gitleaks.toml` (see `DECISIONS.md`).
 - `test-concurrency.ps1` creates real rows for a few seconds (test service visible in the public catalog) and removes them; a first run on 2026-12-19 left a test service and one hours row because of a script bug (fixed), removed by hand with a narrow delete.
 - SQL tests run against the hosted project (no Docker) and need `-Yes`, i.e. owner consent per run; they are not part of `verify.ps1`.
 
@@ -37,8 +39,9 @@ B6 done (2026-12-19) on branch `b6-booking`: migration `b6_booking` applied; `te
 | 2026-12-19 | ~0.75 | R1 decisions and R1-fix (approximate) |
 | 2026-12-19 | ~0.25 | Issues sync, B5 (approximate) |
 | 2026-12-19 | ~0.5 | B6 and concurrency test (approximate) |
+| 2026-12-19 | ~1.75 | B7: page, API wrapper, tests, browser check (approximate) |
 
-Total effective hours: ~4.5
+Total effective hours: ~6.25
 
 ## Commercial evaluation
 

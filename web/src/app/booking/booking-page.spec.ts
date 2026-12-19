@@ -1,0 +1,185 @@
+import { TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
+import { BookingApi, BookingError, Confirmation, Service } from './booking-api';
+import { BookingPage } from './booking-page';
+
+const haircut: Service = { id: 1, name: 'Corte', duration_minutes: 30, price: 8000 };
+const color: Service = { id: 2, name: 'Color', duration_minutes: 60, price: 20000 };
+// 12:00Z and 12:30Z are 09:00 and 09:30 in Buenos Aires (UTC-3).
+const slotA = '2030-01-07T12:00:00Z';
+const slotB = '2030-01-07T12:30:00Z';
+const confirmation: Confirmation = {
+  service_name: 'Corte',
+  starts_at: slotA,
+  ends_at: '2030-01-07T12:30:00Z',
+};
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
+
+describe('BookingPage', () => {
+  let api: {
+    listServices: ReturnType<typeof vi.fn>;
+    getSlots: ReturnType<typeof vi.fn>;
+    book: ReturnType<typeof vi.fn>;
+  };
+
+  beforeEach(() => {
+    api = {
+      listServices: vi.fn().mockResolvedValue([haircut, color]),
+      getSlots: vi.fn().mockResolvedValue([slotA, slotB]),
+      book: vi.fn().mockResolvedValue(confirmation),
+    };
+    TestBed.configureTestingModule({ providers: [{ provide: BookingApi, useValue: api }] });
+  });
+
+  async function create() {
+    const fixture = TestBed.createComponent(BookingPage);
+    await fixture.whenStable();
+    return { fixture, page: fixture.componentInstance, el: fixture.nativeElement as HTMLElement };
+  }
+
+  async function chooseSlotAndFill(
+    fixture: Awaited<ReturnType<typeof create>>['fixture'],
+    page: BookingPage,
+  ) {
+    page.selectService(haircut);
+    await fixture.whenStable();
+    page.selectSlot(slotA);
+    page.customerName.set('Ana');
+    page.customerPhone.set('1155551234');
+    await fixture.whenStable();
+  }
+
+  it('shows the demo notice and loads the services', async () => {
+    const { el } = await create();
+    expect(el.querySelector('.demo-notice')?.textContent).toContain('Demo');
+    const titles = Array.from(el.querySelectorAll('.option-title')).map((e) => e.textContent);
+    expect(titles).toEqual(['Corte', 'Color']);
+  });
+
+  it('shows an empty state when there are no services', async () => {
+    api.listServices.mockResolvedValue([]);
+    const { el } = await create();
+    expect(el.textContent).toContain('Todavía no hay servicios disponibles');
+    expect(el.querySelectorAll('.option').length).toBe(0);
+  });
+
+  it('shows an error and recovers on retry', async () => {
+    api.listServices.mockRejectedValueOnce(new BookingError('UNKNOWN'));
+    const { fixture, page, el } = await create();
+    expect(el.textContent).toContain('No pudimos cargar los servicios');
+    await page.loadServices();
+    await fixture.whenStable();
+    expect(page.servicesState()).toBe('ready');
+    expect(el.querySelectorAll('.option').length).toBe(2);
+  });
+
+  it('loads the free slots when a service is selected', async () => {
+    const { fixture, page, el } = await create();
+    (el.querySelectorAll('.option')[0] as HTMLButtonElement).click();
+    await fixture.whenStable();
+    expect(api.getSlots).toHaveBeenCalledWith(haircut.id, page.date());
+    expect(Array.from(el.querySelectorAll('.slot')).map((e) => e.textContent?.trim())).toEqual([
+      '09:00',
+      '09:30',
+    ]);
+  });
+
+  it('shows an empty-day message when there are no slots', async () => {
+    api.getSlots.mockResolvedValue([]);
+    const { fixture, page, el } = await create();
+    page.selectService(haircut);
+    await fixture.whenStable();
+    expect(el.textContent).toContain('No hay horarios libres ese día');
+  });
+
+  it('shows a slots error and allows retry', async () => {
+    api.getSlots.mockRejectedValueOnce(new BookingError('UNKNOWN'));
+    const { fixture, page, el } = await create();
+    page.selectService(haircut);
+    await fixture.whenStable();
+    expect(el.textContent).toContain('No pudimos cargar los horarios');
+    await page.loadSlots();
+    await fixture.whenStable();
+    expect(page.slots()).toEqual([slotA, slotB]);
+  });
+
+  it('ignores a slots answer that arrives after a newer request', async () => {
+    const first = deferred<string[]>();
+    api.getSlots.mockReturnValueOnce(first.promise).mockResolvedValueOnce([slotB]);
+    const { fixture, page } = await create();
+    page.selectService(haircut);
+    page.selectService(color);
+    await fixture.whenStable();
+    first.resolve([slotA]);
+    await fixture.whenStable();
+    expect(page.slots()).toEqual([slotB]);
+  });
+
+  it('books and shows the confirmation', async () => {
+    const { fixture, page, el } = await create();
+    await chooseSlotAndFill(fixture, page);
+    await page.submit();
+    await fixture.whenStable();
+    expect(api.book).toHaveBeenCalledWith(haircut.id, slotA, 'Ana', '1155551234');
+    expect(el.querySelector('.confirmation')?.textContent).toContain('¡Turno reservado!');
+    expect(el.querySelector('.confirmation')?.textContent).toContain('09:00');
+  });
+
+  it('shows a message and reloads the slots when the slot was taken', async () => {
+    api.book.mockRejectedValueOnce(new BookingError('SLOT_TAKEN'));
+    const { fixture, page, el } = await create();
+    await chooseSlotAndFill(fixture, page);
+    api.getSlots.mockClear();
+    api.getSlots.mockResolvedValue([slotB]);
+    await page.submit();
+    await fixture.whenStable();
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('se acaba de ocupar');
+    expect(api.getSlots).toHaveBeenCalledTimes(1);
+    expect(page.slots()).toEqual([slotB]);
+    expect(page.slot()).toBeNull();
+    expect(page.confirmation()).toBeNull();
+  });
+
+  it('shows a generic message on an unexpected error and keeps the form', async () => {
+    api.book.mockRejectedValueOnce(new Error('network'));
+    const { fixture, page } = await create();
+    await chooseSlotAndFill(fixture, page);
+    await page.submit();
+    expect(page.message()).toContain('No pudimos completar la operación');
+    expect(page.slot()).toBe(slotA);
+    expect(page.submitting()).toBe(false);
+  });
+
+  it('sends a single request on double submit', async () => {
+    const pending = deferred<Confirmation>();
+    api.book.mockReturnValue(pending.promise);
+    const { fixture, page } = await create();
+    await chooseSlotAndFill(fixture, page);
+    const first = page.submit();
+    const second = page.submit();
+    expect(page.canSubmit()).toBe(false);
+    pending.resolve(confirmation);
+    await Promise.all([first, second]);
+    expect(api.book).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not submit without name and phone', async () => {
+    const { fixture, page } = await create();
+    page.selectService(haircut);
+    await fixture.whenStable();
+    page.selectSlot(slotA);
+    expect(page.canSubmit()).toBe(false);
+    page.customerName.set('  ');
+    page.customerPhone.set('1155551234');
+    expect(page.canSubmit()).toBe(false);
+  });
+});

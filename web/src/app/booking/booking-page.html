@@ -1,0 +1,130 @@
+<p class="demo-notice" role="note">
+  Demo de portfolio: no es un negocio real. Usá datos ficticios.
+</p>
+
+@if (confirmation(); as c) {
+  <section class="card confirmation" aria-live="polite">
+    <h2>¡Turno reservado!</h2>
+    <p>
+      <strong>{{ c.service_name }}</strong><br />
+      {{ formatLongDate(c.starts_at) }}, de {{ formatTime(c.starts_at) }} a
+      {{ formatTime(c.ends_at) }} (hora de Buenos Aires)
+    </p>
+    <button type="button" (click)="startOver()">Reservar otro turno</button>
+  </section>
+} @else {
+  <section class="card">
+    <h2>1. Elegí el servicio</h2>
+    @switch (servicesState()) {
+      @case ('loading') {
+        <p class="muted">Cargando servicios…</p>
+      }
+      @case ('error') {
+        <p class="error">No pudimos cargar los servicios.</p>
+        <button type="button" (click)="loadServices()">Reintentar</button>
+      }
+      @default {
+        @if (services().length === 0) {
+          <p class="muted">Todavía no hay servicios disponibles.</p>
+        } @else {
+          <div class="options">
+            @for (s of services(); track s.id) {
+              <button
+                type="button"
+                class="option"
+                [class.selected]="service()?.id === s.id"
+                [attr.aria-pressed]="service()?.id === s.id"
+                (click)="selectService(s)"
+              >
+                <span class="option-title">{{ s.name }}</span>
+                <span class="muted">{{ s.duration_minutes }} min · {{ formatPrice(s.price) }}</span>
+              </button>
+            }
+          </div>
+        }
+      }
+    }
+  </section>
+
+  @if (service()) {
+    <section class="card">
+      <h2>2. Elegí el día y el horario</h2>
+      <label class="field">
+        <span>Día</span>
+        <input
+          type="date"
+          [min]="minDate"
+          [max]="maxDate"
+          [value]="date()"
+          (change)="changeDate($any($event.target).value)"
+        />
+      </label>
+      <p class="muted">{{ formatBusinessDate(date()) }} · horarios de Buenos Aires</p>
+
+      @switch (slotsState()) {
+        @case ('loading') {
+          <p class="muted">Buscando horarios libres…</p>
+        }
+        @case ('error') {
+          <p class="error">No pudimos cargar los horarios.</p>
+          <button type="button" (click)="loadSlots()">Reintentar</button>
+        }
+        @default {
+          @if (slots().length === 0) {
+            <p class="muted">No hay horarios libres ese día. Probá con otro.</p>
+          } @else {
+            <div class="slots">
+              @for (s of slots(); track s) {
+                <button
+                  type="button"
+                  class="slot"
+                  [class.selected]="slot() === s"
+                  [attr.aria-pressed]="slot() === s"
+                  (click)="selectSlot(s)"
+                >
+                  {{ formatTime(s) }}
+                </button>
+              }
+            </div>
+          }
+        }
+      }
+    </section>
+  }
+
+  @if (slot()) {
+    <form class="card" (submit)="$event.preventDefault(); submit()">
+      <h2>3. Tus datos</h2>
+      <label class="field">
+        <span>Nombre</span>
+        <input
+          name="name"
+          autocomplete="name"
+          maxlength="100"
+          required
+          [value]="customerName()"
+          (input)="customerName.set($any($event.target).value)"
+        />
+      </label>
+      <label class="field">
+        <span>Teléfono</span>
+        <input
+          name="phone"
+          type="tel"
+          autocomplete="tel"
+          placeholder="11 5555-1234"
+          required
+          [value]="customerPhone()"
+          (input)="customerPhone.set($any($event.target).value)"
+        />
+      </label>
+      <button type="submit" class="primary" [disabled]="!canSubmit()">
+        {{ submitting() ? 'Reservando…' : 'Reservar ' + formatTime(slot()!) }}
+      </button>
+    </form>
+  }
+
+  @if (message()) {
+    <p class="error" role="alert">{{ message() }}</p>
+  }
+}
