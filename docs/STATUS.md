@@ -10,7 +10,8 @@ Planning done: product, backlog and decisions written. Repo: https://github.com/
 
 ## Next step
 
-B6 done (2026-12-19) on branch `b6-booking`: migration `b6_booking` applied; `test-db.ps1 -Yes`: 5/5 files PASS; `test-concurrency.ps1 -Yes` (5 parallel anon bookings of one slot through the API): 1 confirmed, 4 `SLOT_TAKEN`, 1 row stored, test data cleaned up (DB verified empty: 0 services, 0 hours, 0 appointments). Waiting for owner approval to push, open and merge the PR. Next: B7 (public booking page), then R2.
+B7 in progress on local branch `b7-public-page` (WIP commit, not pushed). Done: `@supabase/supabase-js` 2.120.1 added; `web/src/app/core/` (Supabase client, public config, business-time helpers); `web/src/app/booking/` (`BookingApi` wrapper over the RPCs with stable error codes, `BookingPage` at route `/`: service -> date -> slot -> name/phone -> confirmation, demo notice, SLOT_TAKEN refreshes slots, double submit blocked); `.gitleaks.toml` allows only `sb_publishable_` keys (checked: other keys are still reported). `ng build` passes.
+Left for B7: unit tests for `BookingPage` and `BookingApi` (mock the API; the old `app.spec.ts` must still pass), `scripts/verify.ps1`, try it in the browser (`cd web; npm start`) on desktop and phone width after adding a service and hours in Supabase (Table Editor), update docs, then push/PR/merge with owner approval. Then R2.
 
 ## Blockers and questions for product
 

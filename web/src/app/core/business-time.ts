@@ -1,0 +1,59 @@
+/** Business time zone: every date and time shown or chosen is in this zone. */
+export const BUSINESS_TIME_ZONE = 'America/Argentina/Buenos_Aires';
+
+/** Days ahead that can be booked (same rule as the database). */
+export const BOOKING_HORIZON_DAYS = 30;
+
+const isoDate = new Intl.DateTimeFormat('en-CA', {
+  timeZone: BUSINESS_TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+/** Today's date in the business time zone, as YYYY-MM-DD. */
+export function businessToday(now: Date = new Date()): string {
+  return isoDate.format(now);
+}
+
+/** Adds days to a YYYY-MM-DD date (calendar arithmetic, no time zone involved). */
+export function addDays(date: string, days: number): string {
+  const [y, m, d] = date.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+
+const timeFormat = new Intl.DateTimeFormat('es-AR', {
+  timeZone: BUSINESS_TIME_ZONE,
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+});
+
+const longDateFormat = new Intl.DateTimeFormat('es-AR', {
+  timeZone: BUSINESS_TIME_ZONE,
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+});
+
+/** "09:30" in business time for an ISO timestamp. */
+export function formatTime(iso: string): string {
+  return timeFormat.format(new Date(iso));
+}
+
+/** "lunes, 28 de diciembre" in business time for an ISO timestamp. */
+export function formatLongDate(iso: string): string {
+  return longDateFormat.format(new Date(iso));
+}
+
+/** "lunes, 28 de diciembre" for a YYYY-MM-DD business date. */
+export function formatBusinessDate(date: string): string {
+  // Noon UTC is the same calendar day in Buenos Aires (UTC-3).
+  return longDateFormat.format(new Date(`${date}T12:00:00Z`));
+}
+
+const priceFormat = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' });
+
+export function formatPrice(price: number): string {
+  return priceFormat.format(price);
+}

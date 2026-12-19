@@ -1,0 +1,11 @@
+# Gitleaks configuration: the default rules plus one narrow exception.
+# Supabase publishable keys (sb_publishable_...) are public by design: they ship in the
+# frontend and access is enforced by RLS. Secret keys (sb_secret_...), JWTs, passwords and
+# every other default rule stay active everywhere.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Supabase publishable key (public by design)"
+regexTarget = "match"
+regexes = ['''sb_publishable_[A-Za-z0-9_-]+''']
