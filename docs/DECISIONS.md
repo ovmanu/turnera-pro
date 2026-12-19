@@ -2,6 +2,12 @@
 
 Short records of decisions that are costly to reverse. Newest first.
 
+## 2026-12-19 — Public RPCs are SECURITY DEFINER
+- Context: anon must see the catalog and free slots without any access to `services`, `appointments` or `settings`.
+- Options: (a) security invoker functions plus narrow grants or views for anon; (b) security definer functions that return only explicit columns.
+- Decision: (b). Fixed `search_path = ''`, schema-qualified objects, EXECUTE revoked from `PUBLIC` and granted only to anon/authenticated; the grid lives in `private.grid_slots` (not exposed, not executable by API roles).
+- Consequences: the Supabase advisor warns `*_security_definer_function_executable` for these functions; accepted on purpose. Every new public RPC follows the checklist in `BACKLOG.md` and is tested per role.
+
 ## 2026-12-19 — R1 technical decisions (after external review)
 - Context: external review of B2–B4 (local file `D:\Factory\Turnera-Pro-R1 - Devolución para Claudio.md`, not in the repo). Owner delegated adoption of useful findings.
 - Decisions:
