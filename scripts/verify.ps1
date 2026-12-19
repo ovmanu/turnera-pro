@@ -28,10 +28,26 @@ function Add-Result($name, $status, $detail = '') {
     Write-Host ("[{0}] {1} {2}" -f $status, $name, $detail) -ForegroundColor $color
 }
 
+# Runs one native command. PASS only if the process started and exited with 0.
+# $LASTEXITCODE is cleared first: if the program cannot start (not found, access
+# denied, invalid image), PowerShell does not update it and a stale 0 from the
+# previous step would otherwise be read as success.
 function Invoke-Step($name, [scriptblock]$cmd) {
     Write-Host "`n=== $name ===" -ForegroundColor Cyan
-    & $cmd
-    if ($LASTEXITCODE -eq 0) { Add-Result $name 'PASS' } else { Add-Result $name 'FAIL' "exit code $LASTEXITCODE" }
+    $global:LASTEXITCODE = $null
+    try {
+        $ErrorActionPreference = 'Stop'
+        & $cmd
+    } catch {
+        Add-Result $name 'FAIL' ("could not run: " + $_.Exception.Message)
+        return
+    } finally {
+        $ErrorActionPreference = 'Continue'
+    }
+    $code = $global:LASTEXITCODE
+    if ($null -eq $code) { Add-Result $name 'FAIL' 'no exit code: the program did not run' }
+    elseif ($code -eq 0) { Add-Result $name 'PASS' }
+    else { Add-Result $name 'FAIL' "exit code $code" }
 }
 
 function Test-Tool($name) { [bool](Get-Command $name -ErrorAction SilentlyContinue) }
