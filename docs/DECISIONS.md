@@ -2,6 +2,12 @@
 
 Short records of decisions that are costly to reverse. Newest first.
 
+## 2026-12-19 — Owner check for the UI: `am_i_owner()`; session state is routing only
+- Context: B8 needs the browser to know whether the signed-in user is the owner. `private.is_owner()` is not callable through the Data API.
+- Options: (a) read `owners` from the frontend (needs a SELECT grant and policy); (b) a small RPC `public.am_i_owner()` that wraps `private.is_owner()`.
+- Decision: (b), security invoker, EXECUTE only for `authenticated` (anon gets insufficient_privilege). `AuthService` keeps one signal with five states (initializing, signed-out, owner, not-owner, error); the `/admin` guard waits for the first check; a failed check is "error", never "denied". The state only decides routing: RLS and the RPCs remain the real access control.
+- Consequences: an extra RPC to review in R3; token refresh, sign-out in another tab and revoked ownership are handled by re-checking on every auth event. Sign-ups must be disabled on the hosted project (R3).
+
 ## 2026-12-19 — supabase-js as the only data client; gitleaks allowlist for publishable keys
 - Context: B7 needs to call the public RPCs from Angular. The publishable key ships in the frontend by design, and gitleaks `generic-api-key` flags it.
 - Options: (a) `@supabase/supabase-js` (2.120.1) behind one injected client and a thin `BookingApi`; (b) plain `fetch` against the REST/RPC endpoints; (c) allow the whole config file in gitleaks, or disable the rule.

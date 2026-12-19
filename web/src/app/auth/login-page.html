@@ -1,0 +1,58 @@
+<section class="card">
+  <h2>Acceso del dueño</h2>
+  @switch (auth.state().kind) {
+    @case ('initializing') {
+      <p class="muted">Comprobando sesión…</p>
+    }
+    @case ('not-owner') {
+      <p class="error" role="alert">Esta cuenta no tiene permiso para administrar el negocio.</p>
+      <button type="button" (click)="auth.signOut()">Salir</button>
+    }
+    @case ('error') {
+      <p class="error" role="alert">No pudimos comprobar tu permiso.</p>
+      <button type="button" (click)="auth.refresh()">Reintentar</button>
+      <button type="button" (click)="auth.signOut()">Salir</button>
+    }
+    @case ('owner') {
+      <p class="muted">Entrando…</p>
+    }
+    @default {
+      <form (submit)="$event.preventDefault(); submit()">
+        <label class="field">
+          <span>Email</span>
+          <input
+            name="email"
+            type="email"
+            autocomplete="username"
+            required
+            [value]="email()"
+            [readOnly]="submitting()"
+            (input)="email.set($any($event.target).value)"
+          />
+        </label>
+        <label class="field">
+          <span>Contraseña</span>
+          <input
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+            [value]="password()"
+            [readOnly]="submitting()"
+            (input)="password.set($any($event.target).value)"
+          />
+        </label>
+        <button
+          type="submit"
+          class="primary"
+          [disabled]="submitting() || !email().trim() || !password()"
+        >
+          {{ submitting() ? 'Ingresando…' : 'Ingresar' }}
+        </button>
+        @if (message()) {
+          <p class="error" role="alert">{{ message() }}</p>
+        }
+      </form>
+    }
+  }
+</section>

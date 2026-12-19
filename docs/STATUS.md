@@ -2,7 +2,7 @@
 
 Owner: **development session**. Updated at the end of every session.
 
-Planned: 2026-12-17 · Budget: 8–12 effective hours · Used: ~6.75 h
+Planned: 2026-12-17 · Budget: 8–12 effective hours · Used: ~7.5 h
 
 ## Current state
 
@@ -10,9 +10,11 @@ Planning done: product, backlog and decisions written. Repo: https://github.com/
 
 ## Next step
 
-B5–B7 and R2 closed (2026-12-19, owner decision). R2-fix merged (PR #18), backlog updated (PR #19), SQL tests 5/5 PASS on the hosted DB. Next: **B8 Owner login**, with the R2 additions listed in `BACKLOG.md`.
+B8 in progress on local branch `b8-owner-login` (not pushed). Done locally: migration `20261219210000_b8_am_i_owner.sql` (applied to the hosted DB 2026-12-19 with owner approval; dry run showed only this migration), SQL test `supabase/tests/am_i_owner.sql` (`test-db.ps1 -Yes`: 6/6 files PASS, rolled back), `core/auth.ts` (5-state session service), `core/owner.guard.ts`, `/login` page, `/admin` shell with logout. 45 unit tests; `verify.ps1` PASS (.NET SKIP).
 
-Demo data on the hosted DB (loaded 2026-12-19 with owner approval): services "Corte de pelo (demo)" 30 min $8000 and "Color (demo)" 60 min $20000; hours Mon–Fri 09:00–18:00. First real end-to-end booking done from the UI (Monday 2026-12-21 10:00, customer "Prueba Demo", appointment id 115): the confirmation appeared, the slot disappeared from the list and the row is `active` in the DB. That appointment stays as test data until B9 can cancel it (or delete it in the Table Editor).
+Left for B8: manual login check in the browser with the owner's real credentials (the owner types the password; done at the end in L1), then tick B8. Code can be pushed/merged before that.
+
+Demo data on the hosted DB (loaded 2026-12-19 with owner approval): services "Corte de pelo (demo)" and "Color (demo)"; hours Mon–Fri 09:00–18:00; one test appointment (id 115, Monday 2026-12-21 10:00, "Prueba Demo") until B9 can cancel it.
 
 Deferred from the R2 review (see `BACKLOG.md`): I3 as optional B14, I6/M2/M3/M7 in B12, I7 in B11.
 
@@ -43,10 +45,11 @@ Deferred from the R2 review (see `BACKLOG.md`): I3 as optional B14, I6/M2/M3/M7 
 | 2026-12-19 | ~0.5 | B6 and concurrency test (approximate) |
 | 2026-12-19 | ~1.75 | B7: page, API wrapper, tests, browser check (approximate) |
 | 2026-12-19 | ~0.5 | R2-fix: frontend regressions, SQL test edits (approximate) |
+| 2026-12-19 | ~0.75 | Demo data, first real booking, R2 close, B8 code and tests (approximate) |
 
 Remaining mandatory estimate after R2 review: ~5–7.5 h (R2 review, owner-approved 2026-12-19; backlog items added to B8, B9, B11, B12 and optional B14).
 
-Total effective hours: ~6.75
+Total effective hours: ~7.5
 
 ## Commercial evaluation
 
