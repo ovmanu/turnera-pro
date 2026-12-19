@@ -2,6 +2,12 @@
 
 Short records of decisions that are costly to reverse. Newest first.
 
+## 2026-12-19 — supabase-js as the only data client; gitleaks allowlist for publishable keys
+- Context: B7 needs to call the public RPCs from Angular. The publishable key ships in the frontend by design, and gitleaks `generic-api-key` flags it.
+- Options: (a) `@supabase/supabase-js` (2.120.1) behind one injected client and a thin `BookingApi`; (b) plain `fetch` against the REST/RPC endpoints; (c) allow the whole config file in gitleaks, or disable the rule.
+- Decision: (a), reused later for Auth (B8). Gitleaks: `.gitleaks.toml` extends the default rules and allowlists only the pattern `sb_publishable_...` (checked: `sb_secret_`, JWTs and other keys are still reported), plus the git-ignored `.angular/cache/` folder (gitleaks `dir` ignores `.gitignore` and flagged a cache manifest key, a source file path, as an API key). The database error `message` is the stable code (`SLOT_TAKEN`...); `BookingApi` maps it and anything else to `UNKNOWN`.
+- Consequences: one more dependency (free, MIT); the allowlist must not grow beyond these two entries without a new decision. The frontend never decides availability: it only renders what the RPCs return.
+
 ## 2026-12-19 — Public RPCs are SECURITY DEFINER
 - Context: anon must see the catalog and free slots without any access to `services`, `appointments` or `settings`.
 - Options: (a) security invoker functions plus narrow grants or views for anon; (b) security definer functions that return only explicit columns.
