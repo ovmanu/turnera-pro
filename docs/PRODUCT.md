@@ -27,7 +27,20 @@ Turnera Express only lives in one browser: the owner types every appointment by 
 
 Not applicable (lab).
 
+## Known limitations (accepted for the lab)
+
+- Anyone can book with invented data and occupy slots; RLS cannot verify a customer's identity. Mitigations: 30-day horizon, validation in PostgreSQL, no double submit in the UI, visible demo notice. Deliberate abuse is not prevented. Re-evaluate before accepting real customers (H).
+
 ## Product decisions
+
+Decisions of 2026-12-19 marked "(delegated)" follow the agent's recommendation after the external R1 review: the owner delegated them and may revisit any of them.
+
+- 2026-12-19 — The public URL is a portfolio demo with fictitious data, not for real customers; a visible notice says so (delegated).
+- 2026-12-19 — Phone bookings: the owner uses the same public booking page; no extra screen (delegated).
+- 2026-12-19 — Booking grid: Buenos Aires time, 30-day horizon, starts every 15 min from each day's opening (details in `BACKLOG.md`) (delegated).
+- 2026-12-19 — Cancelling an appointment that already started is not allowed, enforced in the database; reactivation is out of the MVP (delegated).
+- 2026-12-19 — If B5–B9 are not done by ~10 h, the B10 screen is cut and services/hours are edited in the Supabase dashboard; this changes the MVP above (delegated).
+- 2026-12-19 — If finishing the publish cycle conflicts with deeper testing/security work, publish first, without lowering checks already required (delegated).
 
 - 2026-12-17 — Lab end to end (DB + auth + deployed frontend + GitHub) instead of a commercial MVP — no validated commercial idea yet; producing teaches more than more analysis.
 - 2026-12-17 — Appointment model (reuse Turnera Express rules), not restaurant table reservations — table booking did not interest the owner; reuse keeps the effort on the new parts.

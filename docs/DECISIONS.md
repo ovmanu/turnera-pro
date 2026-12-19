@@ -2,6 +2,18 @@
 
 Short records of decisions that are costly to reverse. Newest first.
 
+## 2026-12-19 — R1 technical decisions (after external review)
+- Context: external review of B2–B4 (local file `D:\Factory\Turnera-Pro-R1 - Devolución para Claudio.md`, not in the repo). Owner delegated adoption of useful findings.
+- Decisions:
+  - Cancellation through a `cancel_appointment` RPC (B9) instead of a direct UPDATE grant; reactivation not exposed. The exclusion constraint still protects reactivation integrity (tested).
+  - Public catalog through `list_active_services()` (B5); tables stay closed to anon.
+  - SQL tests keep running against the single hosted project, rolled back, only with disposable data and consent per run. A separate development database is required before any real customer data (backlog: Proposed).
+  - `owners.user_id` stays without a foreign key to `auth.users` for now: adding it requires creating real Auth users in tests, and whether that is possible from SQL on hosted Supabase is unverified. Revisit with the separate development database.
+  - `public.rls_auto_enable()`: revoke EXECUTE from anon/authenticated only after checking its owner and effective privileges (including `PUBLIC`), and verify it still enables RLS afterwards.
+  - `/health` (STANDARDS) does not apply as written: no own API. Replacement in B11: load the SPA and call one harmless public RPC.
+  - GitHub Pages: prefer hash routing (simplest for deep links).
+- Consequences: R1-fix (~0.75 h) before B5; revised total estimate 11–14.75 h against the 12 h cap, with B10 as the first cut.
+
 ## 2026-12-17 — Public repo; frontend on GitHub Pages
 - Context: the frontend is a static Angular SPA. GitHub Pages on a free account only publishes from public repositories.
 - Options: (a) public repo + GitHub Pages; (b) private repo + Cloudflare Pages, Netlify or Vercel free tier.
