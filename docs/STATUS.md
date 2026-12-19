@@ -2,7 +2,7 @@
 
 Owner: **development session**. Updated at the end of every session.
 
-Planned: 2026-12-17 · Budget: 8–12 effective hours · Used: ~3.75 h
+Planned: 2026-12-17 · Budget: 8–12 effective hours · Used: ~4 h
 
 ## Current state
 
@@ -10,9 +10,7 @@ Planning done: product, backlog and decisions written. Repo: https://github.com/
 
 ## Next step
 
-R1 and R1-fix done (2026-12-19). PR https://github.com/ovmanu/turnera-pro/pull/13 (`r1-fix` → `main`, includes B3, B4, R1, R1-fix) waits for the owner to merge; merging closes #3 and #4. Then B5 on a new branch from `main`.
-
-B4 done (2026-12-19): owner Auth user created in the dashboard (auto-confirmed) and added to `owners`; sign-ups disabled.
+B5 done (2026-12-19) on branch `b5-slots`: migration `b5_slots` applied; `test-db.ps1 -Yes`: 4/4 files PASS; REST smoke test as anon: `list_active_services` 200 `[]`, `get_available_slots` with an unknown service 400 `INVALID_SERVICE`, `settings` 401, `private.grid_slots` not exposed (404). Waiting for owner approval to push and open the PR. Next: B6 (`book_appointment`), reusing `private.grid_slots`.
 
 ## Blockers and questions for product
 
@@ -22,6 +20,7 @@ B4 done (2026-12-19): owner Auth user created in the dashboard (auto-confirmed) 
 ## Open issues and temporary shortcuts
 
 - Supabase advisors (2026-12-19, after R1-fix): the `rls_auto_enable()` WARN is gone; one WARN left, "Leaked password protection disabled" (Auth). Review in R3 (plan availability not verified).
+- Supabase advisors after B5: `anon/authenticated_security_definer_function_executable` WARN on `list_active_services` and `get_available_slots`: intended (public RPCs, see `DECISIONS.md`).
 - `verify.ps1` fix still to be proposed to the `SoftwareFactory` template (same code).
 - Publishable key in the frontend (B7/B11) will be flagged by gitleaks `generic-api-key`; decide then how to allow that one public value without weakening the rules.
 - SQL tests run against the hosted project (no Docker) and need `-Yes`, i.e. owner consent per run; they are not part of `verify.ps1`.
@@ -35,8 +34,9 @@ B4 done (2026-12-19): owner Auth user created in the dashboard (auto-confirmed) 
 | 2026-12-17 | ~1 | Standards alignment, B3, B4 (approximate) |
 | 2026-12-19 | ~0.5 | Owner user, API smoke test, R1 review and external review intake (approximate) |
 | 2026-12-19 | ~0.75 | R1 decisions and R1-fix (approximate) |
+| 2026-12-19 | ~0.25 | Issues sync, B5 (approximate) |
 
-Total effective hours: ~3.75
+Total effective hours: ~4
 
 ## Commercial evaluation
 

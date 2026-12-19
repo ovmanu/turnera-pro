@@ -10,7 +10,7 @@ Estimate (revised 2026-12-19 after the external R1 review): ~3 h used + 8–11.7
 
 ## Now (current increment)
 
-Empty: the next increment is B5 (top of Next).
+Empty: the next increment is B6 (top of Next).
 
 ## Next (approved, ordered)
 
@@ -18,7 +18,6 @@ Rules for every RPC (B5, B6, B9): created and granted in the same migration; `re
 
 Booking grid (decided 2026-12-19): business time zone America/Argentina/Buenos_Aires; bookable horizon today..+30 days; start times every N minutes from the opening time of that day, N = slot step set by the owner, 15 or 30, default 30 (step 30, opens 09:10 → 09:10, 09:40, ...); the full duration must fit before closing (ending exactly at closing is valid); each service has its own duration (e.g. 30 or 60 min) and it need not be a multiple of the step (a 45 min service on a 30 min step just leaves a gap until the next start); changing the step only affects new bookings, existing appointments are kept; a weekday without hours is closed; past starts are not offered. Defined once in SQL and re-validated when booking.
 
-- [ ] B5 Service catalog and available slots (~1–1.5h) — acceptance: single-row settings table with `slot_step_minutes` (15 or 30, default 30), owner-only write, read only through the RPCs; RPC `list_active_services()` callable by anon returns only active services with id, name, duration and price (empty catalog and inactive service tested, no internal columns); RPC `get_available_slots(service_id, date)` callable by anon applies the booking grid, excludes overlaps with active appointments, returns start times only (no customer data); tested for closed day, both step values, horizon limits, duration not fitting before closing, inactive service, and a client in another time zone.
 - [ ] B6 Book appointment function (~1.25–1.75h) — acceptance: RPC `book_appointment(service_id, starts_at, name, phone)` callable by anon and by the owner (phone bookings use the same public page); builds the service snapshot from `services` (never from client input); rejects inactive service, off-grid, past, outside hours or horizon, invalid name/phone; returns a minimal confirmation (service, date, time) or a stable `{ code }` (`SLOT_TAKEN`, `OUTSIDE_HOURS`, `PAST`, `INVALID_SERVICE`, `INVALID_INPUT`); translates only exclusion violations (23P01) into `SLOT_TAKEN` without hiding other errors; a real concurrent test (two bookings of the same free slot in parallel sessions) ends with one confirmation, one `SLOT_TAKEN` and one active row; no manual locks.
 - [ ] B7 Public booking page (~1.5–2h) — acceptance: without login, a customer picks service → date → free slot, enters name and phone and gets a confirmation; loading, error and empty-day states; double click cannot book twice; a taken slot shows a clear message and refreshes the slots; visible notice that this is a demo with fictitious data; usable on a phone screen.
 - [ ] R2 Owner review: Angular structure, Supabase access pattern and hours spent (stop here) — acceptance: owner reviewed the code of B5–B7 before B8–B10 copy its pattern; time used vs. remaining reviewed; requested changes applied or added to the backlog.
@@ -44,6 +43,7 @@ Booking grid (decided 2026-12-19): business time zone America/Argentina/Buenos_A
 
 ## Done
 
+- [x] B5 Service catalog and available slots — 2026-12-19
 - [x] R1-fix Apply R1 review findings — 2026-12-19
 - [x] R1 Owner review: schema, DB rules and security — 2026-12-19
 - [x] B4 Security: RLS and owner — 2026-12-19
