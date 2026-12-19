@@ -2,7 +2,7 @@
 
 Owner: **development session**. Updated at the end of every session.
 
-Planned: 2026-12-17 · Budget: 8–12 effective hours · Used: ~8.25 h
+Planned: 2026-12-17 · Budget: 8–12 effective hours · Used: ~9 h
 
 ## Current state
 
@@ -10,11 +10,11 @@ Planning done: product, backlog and decisions written. Repo: https://github.com/
 
 ## Next step
 
-B8 merged (PR #21; migration `am_i_owner` applied, SQL tests 6/6 PASS); B8 stays unticked until the real login check in L1 (owner types the password).
+B8 (PR #21) and B9 (PR #22) merged; their migrations (`am_i_owner`, `cancel_appointment`) are applied and SQL tests 7/7 PASS. Both stay unticked until the real checks in L1 (login with the owner's password; real cancellation, e.g. test appointment id 115).
 
-B9 in progress on local branch `b9-agenda` (not pushed). Done locally: migration `20261219220000_b9_cancel_appointment.sql` (`cancel_appointment(id)`: explicit owner check, codes FORBIDDEN / INVALID_INPUT / NOT_FOUND / ALREADY_CANCELLED / PAST, strictly-future start, `cancelled_at` set by the DB; revokes the direct UPDATE on appointments) — applied to the hosted DB 2026-12-19 with owner approval (dry run showed only this migration; it removes the direct UPDATE grant); SQL test `supabase/tests/cancel_appointment.sql` and an adapted `access_control.sql`: `test-db.ps1 -Yes` 7/7 PASS, rolled back (first run failed on a bug in my test, fixed; appointment id 115 verified untouched); `/admin` day agenda (active and cancelled, date navigation, cancel with confirmation, always re-reads). 60 unit tests; `verify.ps1` PASS (.NET SKIP).
+B10 in progress on local branch `b10-settings` (not pushed). Done locally, frontend only (no migration: the grants and RLS from B3/B5 already cover services, business hours and the slot step): `/admin/ajustes` with services (create, edit, activate/deactivate, delete; a used service is refused by the FK and explained), weekly hours (per-day open/closed, closing after opening, upsert + delete), slot step 15/30 (new bookings only), and a list of active future appointments left outside the new hours (kept, informational). 81 unit tests (the API is mocked: RLS and grants are checked for real only in L1); `verify.ps1` PASS (.NET SKIP).
 
-Left for B9: real cancellation check in the browser (L1; the test appointment id 115 on Monday 2026-12-21 10:00 can be used); tick B9; push/PR/merge. Then B10.
+Left for B10: real check in the browser (L1); tick B10; push/PR/merge. Then L1, R3, B11, B12.
 
 Demo data on the hosted DB (loaded 2026-12-19 with owner approval): services "Corte de pelo (demo)" and "Color (demo)"; hours Mon–Fri 09:00–18:00; one test appointment (id 115, Monday 2026-12-21 10:00, "Prueba Demo") until B9 can cancel it.
 
@@ -49,10 +49,11 @@ Deferred from the R2 review (see `BACKLOG.md`): I3 as optional B14, I6/M2/M3/M7 
 | 2026-12-19 | ~0.5 | R2-fix: frontend regressions, SQL test edits (approximate) |
 | 2026-12-19 | ~0.75 | Demo data, first real booking, R2 close, B8 code and tests (approximate) |
 | 2026-12-19 | ~0.75 | B8 migration and merge, B9 code and tests (approximate) |
+| 2026-12-19 | ~0.75 | B9 migration and merge, B10 code and tests (approximate) |
 
 Remaining mandatory estimate after R2 review: ~5–7.5 h (R2 review, owner-approved 2026-12-19; backlog items added to B8, B9, B11, B12 and optional B14).
 
-Total effective hours: ~8.25
+Total effective hours: ~9
 
 ## Commercial evaluation
 

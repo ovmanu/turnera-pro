@@ -69,3 +69,23 @@ export function businessDayRange(date: string): { start: string; end: string } {
     end: new Date(`${next}T00:00:00-03:00`).toISOString(),
   };
 }
+
+/** Weekday (0 = Sunday) and minutes since midnight of an instant, in business time (fixed UTC-3). */
+export function businessWeekdayAndMinutes(iso: string): {
+  weekday: number;
+  minutes: number;
+  date: string;
+} {
+  const local = new Date(new Date(iso).getTime() - 3 * 3600 * 1000);
+  return {
+    weekday: local.getUTCDay(),
+    minutes: local.getUTCHours() * 60 + local.getUTCMinutes(),
+    date: local.toISOString().slice(0, 10),
+  };
+}
+
+/** "HH:MM[:SS]" to minutes since midnight. */
+export function timeToMinutes(time: string): number {
+  const [h, m] = time.split(':').map(Number);
+  return h * 60 + m;
+}
