@@ -15,6 +15,8 @@ declare
   svc60 bigint;
   svc_long bigint;
   svc_off bigint;
+  svc45 bigint;
+  ids bigint[];
   n integer;
   first_slot timestamptz;
   slots timestamptz[];
@@ -38,19 +40,23 @@ begin
 
   -- 1. Catalog: anon gets only active services, ordered by name, with explicit columns.
   res := pg_get_function_result('public.list_active_services()'::regprocedure);
-  if res <> 'TABLE(id bigint, name text, duration_minutes integer, price numeric)' then
+  if res is distinct from 'TABLE(id bigint, name text, duration_minutes integer, price numeric)' then
     raise exception 'FAIL 1a: catalog columns are %', res;
   end if;
   set local role anon;
   select count(*) into n from public.list_active_services();
-  if n <> 3 then raise exception 'FAIL 1b: anon catalog has % services, expected 3', n; end if;
+  if n is distinct from 3 then raise exception 'FAIL 1b: anon catalog has % services, expected 3', n; end if;
+  select array_agg(id order by ord) into ids from public.list_active_services() with ordinality as t(id, name, duration_minutes, price, ord);
+  if ids is distinct from array[svc60, svc30, svc_long] then
+    raise exception 'FAIL 1d: catalog order is %', ids;
+  end if;
   select count(*) into n from public.list_active_services() where id = svc_off;
   if n <> 0 then raise exception 'FAIL 1c: inactive service in the catalog'; end if;
   reset role;
 
   -- 2. Slot output has start times only (no customer data).
   res := pg_get_function_result('public.get_available_slots(bigint, date)'::regprocedure);
-  if res <> 'TABLE(starts_at timestamp with time zone)' then
+  if res is distinct from 'TABLE(starts_at timestamp with time zone)' then
     raise exception 'FAIL 2: slot columns are %', res;
   end if;
 
@@ -58,7 +64,7 @@ begin
   set local role anon;
   select count(*), min(starts_at) into n, first_slot from public.get_available_slots(svc30, d);
   if n <> 6 then raise exception 'FAIL 3a: % slots for 30 min, expected 6', n; end if;
-  if first_slot <> (d + time '09:00') at time zone tz then
+  if first_slot is distinct from (d + time '09:00') at time zone tz then
     raise exception 'FAIL 3b: first slot %', first_slot;
   end if;
   select count(*) into n from public.get_available_slots(svc60, d)
@@ -84,13 +90,28 @@ begin
   set local role anon;
   select array_agg(starts_at order by starts_at) into slots from public.get_available_slots(svc30, d);
   reset role;
-  if cardinality(slots) <> 5
-     or slots[1] <> (d + time '09:10') at time zone tz
-     or slots[2] <> (d + time '09:40') at time zone tz
-     or slots[5] <> (d + time '11:10') at time zone tz then
+  if cardinality(slots) is distinct from 5
+     or slots[1] is distinct from (d + time '09:10') at time zone tz
+     or slots[2] is distinct from (d + time '09:40') at time zone tz
+     or slots[5] is distinct from (d + time '11:10') at time zone tz then
     raise exception 'FAIL 5: grid from 09:10 is %', slots;
   end if;
   update public.business_hours set opens_at = '09:00' where weekday = extract(dow from d);
+
+  -- 5b. A 45 min service on a 30 min step, hours 09:10-12:00: 09:10, 09:40, 10:10, 10:40, 11:10;
+  -- 11:40 is not offered (it would end 12:25).
+  insert into public.services (name, duration_minutes, price) values ('__e 45__', 45, 1500) returning id into svc45;
+  update public.business_hours set opens_at = '09:10' where weekday = extract(dow from d);
+  set local role anon;
+  select array_agg(starts_at order by starts_at) into slots from public.get_available_slots(svc45, d);
+  reset role;
+  if cardinality(slots) is distinct from 5
+     or slots[1] is distinct from (d + time '09:10') at time zone tz
+     or slots[5] is distinct from (d + time '11:10') at time zone tz then
+    raise exception 'FAIL 5b: grid for 45 min from 09:10 is %', slots;
+  end if;
+  update public.business_hours set opens_at = '09:00' where weekday = extract(dow from d);
+  update public.services set active = false where id = svc45;
 
   -- 6. Active appointments block overlapping starts; cancelled ones do not.
   insert into public.appointments
@@ -135,7 +156,7 @@ begin
   set local role anon;
   select min(starts_at) into first_slot from public.get_available_slots(svc30, d);
   reset role;
-  if first_slot <> (d + time '09:00') at time zone tz then
+  if first_slot is distinct from (d + time '09:00') at time zone tz then
     raise exception 'FAIL 9: first slot with a Tokyo session is %', first_slot;
   end if;
   set local timezone = 'America/Argentina/Buenos_Aires';
@@ -213,6 +234,37 @@ begin
     delete from public.settings;
     raise exception 'FAIL 11h: owner deleted the settings row';
   exception when insufficient_privilege then null;
+  end;
+
+  -- 11i. The three roles see the same public catalog and slots (no per-role data).
+  select count(*), min(starts_at) into n, first_slot from public.get_available_slots(svc30, d);
+  slots := null;
+  declare
+    n_anon integer; n_stranger integer; n_owner integer;
+    s_anon integer; s_stranger integer; s_owner integer;
+  begin
+    set local role anon;
+    select count(*) into n_anon from public.list_active_services();
+    select count(*) into s_anon from public.get_available_slots(svc30, d);
+    reset role;
+    perform set_config('request.jwt.claims',
+      json_build_object('sub', stranger_id, 'role', 'authenticated')::text, true);
+    set local role authenticated;
+    select count(*) into n_stranger from public.list_active_services();
+    select count(*) into s_stranger from public.get_available_slots(svc30, d);
+    reset role;
+    perform set_config('request.jwt.claims',
+      json_build_object('sub', owner_id, 'role', 'authenticated')::text, true);
+    set local role authenticated;
+    select count(*) into n_owner from public.list_active_services();
+    select count(*) into s_owner from public.get_available_slots(svc30, d);
+    reset role;
+    if n_anon <> 3 or n_stranger is distinct from n_anon or n_owner is distinct from n_anon then
+      raise exception 'FAIL 11i: catalog counts anon %, stranger %, owner %', n_anon, n_stranger, n_owner;
+    end if;
+    if s_anon = 0 or s_stranger is distinct from s_anon or s_owner is distinct from s_anon then
+      raise exception 'FAIL 11j: slot counts anon %, stranger %, owner %', s_anon, s_stranger, s_owner;
+    end if;
   end;
 
   -- 12. Empty catalog.

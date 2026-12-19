@@ -149,14 +149,64 @@ describe('BookingPage', () => {
     expect(page.confirmation()).toBeNull();
   });
 
-  it('shows a generic message on an unexpected error and keeps the form', async () => {
+  it('says the result is uncertain on an unexpected error and refreshes the slots', async () => {
     api.book.mockRejectedValueOnce(new Error('network'));
     const { fixture, page } = await create();
     await chooseSlotAndFill(fixture, page);
+    api.getSlots.mockClear();
     await page.submit();
-    expect(page.message()).toContain('No pudimos completar la operación');
-    expect(page.slot()).toBe(slotA);
+    expect(page.message()).toContain('No pudimos confirmar si tu turno quedó reservado');
+    expect(api.getSlots).toHaveBeenCalledTimes(1);
     expect(page.submitting()).toBe(false);
+    expect(page.confirmation()).toBeNull();
+  });
+
+  it('clears the slot and hides the form when the service is no longer valid', async () => {
+    api.book.mockRejectedValueOnce(new BookingError('INVALID_SERVICE'));
+    const { fixture, page, el } = await create();
+    await chooseSlotAndFill(fixture, page);
+    await page.submit();
+    await fixture.whenStable();
+    expect(page.service()).toBeNull();
+    expect(page.slot()).toBeNull();
+    expect(el.querySelector('form')).toBeNull();
+    expect(api.listServices).toHaveBeenCalledTimes(2);
+  });
+
+  it('ignores selection changes while a booking is in flight', async () => {
+    const pending = deferred<Confirmation>();
+    api.book.mockReturnValue(pending.promise);
+    const { fixture, page, el } = await create();
+    await chooseSlotAndFill(fixture, page);
+    const inFlight = page.submit();
+    await fixture.whenStable();
+    api.getSlots.mockClear();
+    page.selectService(color);
+    page.selectSlot(slotB);
+    page.changeDate('2030-01-08');
+    expect(page.service()).toBe(haircut);
+    expect(page.slot()).toBe(slotA);
+    expect(api.getSlots).not.toHaveBeenCalled();
+    expect(el.querySelector<HTMLButtonElement>('.option')?.disabled).toBe(true);
+    pending.resolve(confirmation);
+    await inFlight;
+    expect(api.book).toHaveBeenCalledWith(haircut.id, slotA, 'Ana', '1155551234');
+    expect(page.confirmation()).toEqual(confirmation);
+  });
+
+  it('keeps the previous date and restores the control when the date is cleared', async () => {
+    const { fixture, page, el } = await create();
+    page.selectService(haircut);
+    await fixture.whenStable();
+    const before = page.date();
+    const input = el.querySelector<HTMLInputElement>('input[type="date"]')!;
+    api.getSlots.mockClear();
+    input.value = '';
+    input.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(page.date()).toBe(before);
+    expect(input.value).toBe(before);
+    expect(api.getSlots).not.toHaveBeenCalled();
   });
 
   it('sends a single request on double submit', async () => {
@@ -170,6 +220,20 @@ describe('BookingPage', () => {
     pending.resolve(confirmation);
     await Promise.all([first, second]);
     expect(api.book).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not call the API when submitting incomplete data', async () => {
+    const { fixture, page } = await create();
+    page.selectService(haircut);
+    await fixture.whenStable();
+    page.selectSlot(slotA);
+    await page.submit();
+    page.customerName.set('Ana');
+    await page.submit();
+    page.customerName.set('  ');
+    page.customerPhone.set('1155551234');
+    await page.submit();
+    expect(api.book).not.toHaveBeenCalled();
   });
 
   it('does not submit without name and phone', async () => {

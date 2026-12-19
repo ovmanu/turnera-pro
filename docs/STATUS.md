@@ -2,7 +2,7 @@
 
 Owner: **development session**. Updated at the end of every session.
 
-Planned: 2026-12-17 · Budget: 8–12 effective hours · Used: ~6.25 h
+Planned: 2026-12-17 · Budget: 8–12 effective hours · Used: ~6.75 h
 
 ## Current state
 
@@ -10,9 +10,12 @@ Planning done: product, backlog and decisions written. Repo: https://github.com/
 
 ## Next step
 
-B7 done on local branch `b7-public-page` (not pushed): `@supabase/supabase-js` 2.120.1; `web/src/app/core/` (client, public config, business-time helpers); `web/src/app/booking/` (`BookingApi`, `BookingPage` at `/`); 26 unit tests (BookingPage with mocked API, BookingApi error mapping, business-time); `.gitleaks.toml` allows only `sb_publishable_` keys and the git-ignored `.angular/cache/`. `verify.ps1` 2026-12-19: PASS build, test, lint, audit, gitleaks; SKIP .NET. Browser check (desktop and 375 px): real empty-catalog state against the hosted DB (read-only RPC); full flow (service, date, slot, data, SLOT_TAKEN message and refresh, confirmation) with `fetch` mocked in the tab, because the hosted DB is empty and nothing was written to it. A real end-to-end booking is still unchecked: it needs a service and business hours added by the owner in the Supabase Table Editor.
+B7 merged into `main` (PR #17). R2 external review received (`D:\Factory\Turnera-Pro-R2 - Devolución para Claudio.md`: no critical findings, 7 important, 8 minor). R2-fix on local branch `r2-fix` (not pushed):
+- Frontend done: controls locked while booking (I1); `INVALID_SERVICE` clears the slot and the form needs service and slot (I2); cleared date input keeps the previous date (M1); `submit()` uses `canSubmit()` and incomplete data never calls the API (M6); an unknown booking error now says the result is uncertain and refreshes the slots (I4). 30 unit tests (4 new regression tests).
+- SQL tests edited; `test-db.ps1 -Yes` (2026-12-19, owner approved): all 5 files PASS, data rolled back: `IS DISTINCT FROM` in the assertions (M4), catalog order check (M5), 45 min on a 09:10 grid regression case, and anon / non-owner / owner parity for `list_active_services` and `get_available_slots` (I5, partial: `book_appointment` already covered).
+- Not done, on purpose: I3 (reconfirm price/duration changes; decide with product before B10), I6 (concurrency test preparation; before the next run on an active demo), I7 (required checks in CI; B11), M2, M3, M7 (small; propose to fold into B11/B12). Real end-to-end booking still unchecked (needs a service and hours in Supabase).
 
-Next: owner approves push, PR to `main` (closes #7) and merge. Then **R2 (owner review: structure of `core/` and `booking/`, Supabase access pattern, hours)**; stop there.
+Next: merge of `r2-fix` (PR); owner closes R2; then B8.
 
 ## Blockers and questions for product
 
@@ -40,8 +43,9 @@ Next: owner approves push, PR to `main` (closes #7) and merge. Then **R2 (owner 
 | 2026-12-19 | ~0.25 | Issues sync, B5 (approximate) |
 | 2026-12-19 | ~0.5 | B6 and concurrency test (approximate) |
 | 2026-12-19 | ~1.75 | B7: page, API wrapper, tests, browser check (approximate) |
+| 2026-12-19 | ~0.5 | R2-fix: frontend regressions, SQL test edits (approximate) |
 
-Total effective hours: ~6.25
+Total effective hours: ~6.75
 
 ## Commercial evaluation
 
