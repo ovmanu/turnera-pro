@@ -34,6 +34,7 @@
                 class="option"
                 [class.selected]="service()?.id === s.id"
                 [attr.aria-pressed]="service()?.id === s.id"
+                [disabled]="submitting()"
                 (click)="selectService(s)"
               >
                 <span class="option-title">{{ s.name }}</span>
@@ -56,7 +57,8 @@
           [min]="minDate"
           [max]="maxDate"
           [value]="date()"
-          (change)="changeDate($any($event.target).value)"
+          [disabled]="submitting()"
+          (change)="changeDate($any($event.target).value, $any($event.target))"
         />
       </label>
       <p class="muted">{{ formatBusinessDate(date()) }} · horarios de Buenos Aires</p>
@@ -80,6 +82,7 @@
                   class="slot"
                   [class.selected]="slot() === s"
                   [attr.aria-pressed]="slot() === s"
+                  [disabled]="submitting()"
                   (click)="selectSlot(s)"
                 >
                   {{ formatTime(s) }}
@@ -92,7 +95,7 @@
     </section>
   }
 
-  @if (slot()) {
+  @if (service() && slot()) {
     <form class="card" (submit)="$event.preventDefault(); submit()">
       <h2>3. Tus datos</h2>
       <label class="field">
@@ -103,6 +106,7 @@
           maxlength="100"
           required
           [value]="customerName()"
+          [readOnly]="submitting()"
           (input)="customerName.set($any($event.target).value)"
         />
       </label>
@@ -115,6 +119,7 @@
           placeholder="11 5555-1234"
           required
           [value]="customerPhone()"
+          [readOnly]="submitting()"
           (input)="customerPhone.set($any($event.target).value)"
         />
       </label>

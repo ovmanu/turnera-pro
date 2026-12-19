@@ -25,7 +25,8 @@ const errorMessages: Record<string, string> = {
   OUTSIDE_HOURS: 'Ese horario ya no está disponible. Elegí otro de la lista actualizada.',
   INVALID_SERVICE: 'Ese servicio ya no está disponible. Elegí otro.',
   INVALID_INPUT: 'Revisá los datos: nombre de 1 a 100 caracteres y un teléfono de 8 a 15 dígitos.',
-  UNKNOWN: 'No pudimos completar la operación. Revisá tu conexión e intentá de nuevo.',
+  UNKNOWN:
+    'No pudimos confirmar si tu turno quedó reservado. Actualizamos los horarios: revisalos antes de intentar de nuevo.',
 };
 
 /** Public booking page: service -> date -> free slot -> name and phone -> confirmation. */
@@ -86,19 +87,26 @@ export class BookingPage implements OnInit {
   }
 
   selectService(service: Service): void {
+    if (this.submitting()) return;
     this.service.set(service);
     this.message.set(null);
     void this.loadSlots();
   }
 
-  changeDate(value: string): void {
-    if (!value) return;
+  changeDate(value: string, input?: HTMLInputElement): void {
+    if (this.submitting()) return;
+    if (!value) {
+      // Cleared control: keep the previous date and show it again.
+      if (input) input.value = this.date();
+      return;
+    }
     this.date.set(value);
     this.message.set(null);
     void this.loadSlots();
   }
 
   selectSlot(slot: string): void {
+    if (this.submitting()) return;
     this.slot.set(slot);
     this.message.set(null);
   }
@@ -121,6 +129,7 @@ export class BookingPage implements OnInit {
       if (error instanceof BookingError && error.code === 'INVALID_SERVICE') {
         this.message.set(errorMessages['INVALID_SERVICE']);
         this.service.set(null);
+        this.slot.set(null);
         void this.loadServices();
       }
     }
@@ -129,7 +138,7 @@ export class BookingPage implements OnInit {
   async submit(): Promise<void> {
     const service = this.service();
     const slot = this.slot();
-    if (!service || !slot || this.submitting()) return;
+    if (!service || !slot || !this.canSubmit()) return;
     this.submitting.set(true);
     this.message.set(null);
     try {
@@ -143,10 +152,16 @@ export class BookingPage implements OnInit {
     } catch (error) {
       const code = error instanceof BookingError ? error.code : 'UNKNOWN';
       this.message.set(errorMessages[code]);
-      if (code === 'SLOT_TAKEN' || code === 'PAST' || code === 'OUTSIDE_HOURS') {
+      if (
+        code === 'SLOT_TAKEN' ||
+        code === 'PAST' ||
+        code === 'OUTSIDE_HOURS' ||
+        code === 'UNKNOWN'
+      ) {
         await this.loadSlots();
       } else if (code === 'INVALID_SERVICE') {
         this.service.set(null);
+        this.slot.set(null);
         this.slots.set([]);
         await this.loadServices();
       }

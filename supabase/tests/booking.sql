@@ -44,8 +44,9 @@ begin
   set local role anon;
   select * into r from public.book_appointment(svc60, (d + time '10:00') at time zone tz, '  Ana Pérez ', '+54 9 (11) 5555-1234');
   reset role;
-  if r.service_name <> '__color__' or r.starts_at <> (d + time '10:00') at time zone tz
-     or r.ends_at <> (d + time '11:00') at time zone tz then
+  if r.service_name is distinct from '__color__'
+     or r.starts_at is distinct from (d + time '10:00') at time zone tz
+     or r.ends_at is distinct from (d + time '11:00') at time zone tz then
     raise exception 'FAIL 2a: confirmation %', r;
   end if;
   select count(*) into n from public.appointments
