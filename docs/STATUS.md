@@ -10,9 +10,9 @@ Planning done: product, backlog and decisions written. Repo: https://github.com/
 
 ## Next step
 
-B8 in progress on local branch `b8-owner-login` (not pushed). Done locally: migration `20261219210000_b8_am_i_owner.sql` (**not applied to the hosted DB yet, needs owner approval**), SQL test `supabase/tests/am_i_owner.sql` (**not run yet**), `core/auth.ts` (5-state session service), `core/owner.guard.ts`, `/login` page, `/admin` shell with logout. 45 unit tests; `verify.ps1` PASS (.NET SKIP).
+B8 in progress on local branch `b8-owner-login` (not pushed). Done locally: migration `20261219210000_b8_am_i_owner.sql` (applied to the hosted DB 2026-12-19 with owner approval; dry run showed only this migration), SQL test `supabase/tests/am_i_owner.sql` (`test-db.ps1 -Yes`: 6/6 files PASS, rolled back), `core/auth.ts` (5-state session service), `core/owner.guard.ts`, `/login` page, `/admin` shell with logout. 45 unit tests; `verify.ps1` PASS (.NET SKIP).
 
-Left for B8: owner approves applying the migration (`npx supabase@3.7.0 db push --remote`) and running `test-db.ps1 -Yes`; manual login check in the browser with the owner's real credentials (the owner types the password; planned for the end together with the other manual tests); then tick B8, push/PR/merge. Then B9.
+Left for B8: manual login check in the browser with the owner's real credentials (the owner types the password; done at the end in L1), then tick B8. Code can be pushed/merged before that.
 
 Demo data on the hosted DB (loaded 2026-12-19 with owner approval): services "Corte de pelo (demo)" and "Color (demo)"; hours Mon–Fri 09:00–18:00; one test appointment (id 115, Monday 2026-12-21 10:00, "Prueba Demo") until B9 can cancel it.
 
