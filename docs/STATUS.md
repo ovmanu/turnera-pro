@@ -12,7 +12,7 @@ Planning done: product, backlog and decisions written. Repo: https://github.com/
 
 R1 (owner review of B2-B4) in progress; the owner reviews on another day. Work is on local branch `b4-security` (includes `b3-db-rules`), not merged into `main`. After the review: apply decisions in a new migration, merge into `main`, push (closes #3, #4).
 
-B4 still open: owner Auth user not created (Supabase Auth incident on 2026-12-17, intermittent 526 errors; dashboard "Create user" failed). Sign-ups already disabled. Needed before B8. Then add the user to `owners` (DB write, needs owner OK).
+B4 done (2026-12-19): owner Auth user created in the dashboard (auto-confirmed) and added to `owners`; sign-ups disabled.
 
 ## Blockers and questions for product
 
