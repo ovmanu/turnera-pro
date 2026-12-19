@@ -108,9 +108,12 @@ begin
   if n <> 0 then raise exception 'FAIL 3a: stranger sees % appointments', n; end if;
   select count(*) into n from public.services;
   if n <> 0 then raise exception 'FAIL 3b: stranger sees % services', n; end if;
-  update public.appointments set status = 'cancelled', cancelled_at = now() where id = appt;
-  get diagnostics n = row_count;
-  if n <> 0 then raise exception 'FAIL 3c: stranger cancelled an appointment'; end if;
+  begin
+    update public.appointments set status = 'cancelled', cancelled_at = now() where id = appt;
+    raise exception 'FAIL 3c: stranger updated an appointment';
+  exception when insufficient_privilege then null;
+  end;
+  set local role authenticated;
   select count(*) into n from public.owners;
   if n <> 0 then raise exception 'FAIL 3e: stranger sees % owner rows', n; end if;
   select count(*) into n from public.business_hours;
@@ -171,9 +174,10 @@ begin
   delete from public.business_hours where weekday = 1;
   get diagnostics n = row_count;
   if n <> 1 then raise exception 'FAIL 4f: owner could not delete business hours'; end if;
-  update public.appointments set status = 'cancelled', cancelled_at = now() where id = appt;
-  get diagnostics n = row_count;
-  if n <> 1 then raise exception 'FAIL 4b: owner could not cancel'; end if;
+  -- Cancelling is done through cancel_appointment (tested in cancel_appointment.sql); a direct
+  -- UPDATE is no longer granted (B9). Reading appointments is.
+  select count(*) into n from public.appointments where id = appt;
+  if n <> 1 then raise exception 'FAIL 4b: owner cannot read the appointment'; end if;
   select count(*) into n from public.owners;
   if n <> 1 then raise exception 'FAIL 4c: owner sees % owner rows', n; end if;
   reset role;
@@ -233,9 +237,8 @@ begin
   set local role authenticated;
   select count(*) into n from public.services;
   if n <> 0 then raise exception 'FAIL 6a: revoked owner still sees % services', n; end if;
-  update public.appointments set status = 'active', cancelled_at = null where id = appt;
-  get diagnostics n = row_count;
-  if n <> 0 then raise exception 'FAIL 6b: revoked owner still changes appointments'; end if;
+  select count(*) into n from public.appointments;
+  if n <> 0 then raise exception 'FAIL 6b: revoked owner still sees % appointments', n; end if;
   reset role;
 
   raise exception 'DB_TESTS_PASSED';
