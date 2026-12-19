@@ -124,7 +124,7 @@ begin
   end;
   reset role;
   update public.appointments set starts_at = now() + interval '1 microsecond',
-    ends_at = now() + interval '30 min' where id = edge_id;
+    ends_at = now() + interval '1 microsecond' + interval '30 min' where id = edge_id;
   set local role authenticated;
   perform public.cancel_appointment(edge_id);
   reset role;
