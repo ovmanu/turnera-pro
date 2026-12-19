@@ -9,7 +9,9 @@
   With -ProjectNumber, existing issues missing from the project are added too
   (re-run to repair a board: item-add was once seen to exit 0 without persisting).
   Ticked items ([x]) and the "Proposed" section are ignored. Existing issues are
-  never edited or closed: BACKLOG.md stays the source of truth.
+  never closed or reopened. With -Update, open issues whose title or body differ from
+  the backlog are rewritten from it (one way: edits made on GitHub are overwritten);
+  without it they are only reported. BACKLOG.md stays the source of truth.
 
   Dry-run by default: prints what it would do and does not call GitHub.
   Requires GitHub CLI logged in (gh auth login) for -Apply, and the "project"
@@ -19,12 +21,14 @@
 .EXAMPLE
   ./scripts/sync-github-issues.ps1 -Repo owner/turnera-pro
   ./scripts/sync-github-issues.ps1 -Repo owner/turnera-pro -ProjectNumber 1 -Apply
+  ./scripts/sync-github-issues.ps1 -Repo owner/turnera-pro -ProjectNumber 1 -Apply -Update
 #>
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$Repo,
     [int]$ProjectNumber,
-    [switch]$Apply
+    [switch]$Apply,
+    [switch]$Update
 )
 
 $ErrorActionPreference = 'Stop'
@@ -58,7 +62,7 @@ if ($Apply) {
     if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw 'GitHub CLI (gh) is not installed.' }
     gh auth status *> $null
     if ($LASTEXITCODE -ne 0) { throw 'GitHub CLI is not logged in. Run: gh auth login' }
-    $json = gh issue list --repo $Repo --state all --limit 500 --json number,title,url
+    $json = gh issue list --repo $Repo --state all --limit 500 --json number,title,url,body,state
     if ($LASTEXITCODE -ne 0) { throw "Could not list issues of $Repo." }
     # ForEach-Object unrolls the array: in PS 5.1 ConvertFrom-Json emits it as a single object.
     $existing = @(($json | Out-String | ConvertFrom-Json) | ForEach-Object { $_ })
@@ -72,12 +76,26 @@ if ($Apply) {
     Write-Host "DRY-RUN (no GitHub calls). Use -Apply to create issues in $Repo." -ForegroundColor Yellow
 }
 
-$created = 0; $skipped = 0
+$created = 0; $skipped = 0; $updated = 0
 foreach ($item in $items) {
     $title = "$($item.Id) $($item.Title)"
     $match = $existing | Where-Object { $_.title -like "$($item.Id) *" } | Select-Object -First 1
+    $body = "**Acceptance:** $($item.Acceptance)`n`nSource of truth: ``docs/BACKLOG.md`` ($($item.Id))."
     if ($match) {
-        Write-Host "[skip] $title (exists: #$($match.number))"
+        $stale = ($match.title -ne $title) -or ($match.body.Trim() -ne $body.Trim())
+        if ($Update -and $stale -and $match.state -eq 'OPEN') {
+            $bodyFile = [System.IO.Path]::GetTempFileName()
+            try {
+                [System.IO.File]::WriteAllText($bodyFile, $body, (New-Object System.Text.UTF8Encoding $false))
+                gh issue edit $match.number --repo $Repo --title $title --body-file $bodyFile | Out-Null
+                if ($LASTEXITCODE -ne 0) { throw "Failed to update issue #$($match.number)" }
+            } finally { Remove-Item -LiteralPath $bodyFile -ErrorAction SilentlyContinue }
+            Write-Host "[updated] $title (#$($match.number))"
+            $updated++
+        } else {
+            $note = if ($stale) { if ($match.state -ne 'OPEN') { ', closed: not updated' } else { ', differs from backlog: use -Update' } } else { '' }
+            Write-Host "[skip] $title (exists: #$($match.number)$note)"
+        }
         $skipped++
         if ($ProjectNumber -and ($onBoard -notcontains $match.url)) {
             gh project item-add $ProjectNumber --owner $owner --url $match.url | Out-Null
@@ -86,7 +104,6 @@ foreach ($item in $items) {
         }
         continue
     }
-    $body = "**Acceptance:** $($item.Acceptance)`n`nSource of truth: ``docs/BACKLOG.md`` ($($item.Id))."
     if (-not $Apply) {
         $target = if ($ProjectNumber) { " + add to project $ProjectNumber" } else { '' }
         Write-Host "[would create] $title$target"
@@ -106,5 +123,5 @@ foreach ($item in $items) {
     }
 }
 
-if ($Apply) { Write-Host "`nDone: $created created, $skipped already existed." }
+if ($Apply) { Write-Host "`nDone: $created created, $skipped already existed ($updated updated)." }
 else { Write-Host "`nDry-run: $($items.Count) open item(s) found." }
