@@ -48,6 +48,7 @@ Booking grid (decided 2026-12-19): business time zone America/Argentina/Buenos_A
 - Separate development database (second Supabase project or local stack): required before any real customer data.
 - `owners.user_id` foreign key to `auth.users` with cascade (deferred, see `DECISIONS.md`).
 - Anti-abuse for public bookings (rate limit, verification): only if it stops being a demo.
+- Customer identification (owner request, 2026-12-19): customers verify themselves (e.g. email magic link or one-time code; national ID only as an extra field, not as proof of identity) so the same customer is recognized across bookings (history, contact data prefilled). Would also reduce fake bookings. Needs a `customers` table, RLS per customer and a decision on personal data handling.
 
 ## Done
 
