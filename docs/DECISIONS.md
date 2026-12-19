@@ -12,7 +12,7 @@ Short records of decisions that are costly to reverse. Newest first.
   - `public.rls_auto_enable()`: revoke EXECUTE from anon/authenticated only after checking its owner and effective privileges (including `PUBLIC`), and verify it still enables RLS afterwards.
   - `/health` (STANDARDS) does not apply as written: no own API. Replacement in B11: load the SPA and call one harmless public RPC.
   - GitHub Pages: prefer hash routing (simplest for deep links).
-- Consequences: R1-fix (~0.75 h) before B5; revised total estimate 11–14.75 h against the 12 h cap, with B10 as the first cut.
+- Consequences: R1-fix (~0.75 h) before B5; revised total estimate 11–14.75 h against the 12 h cap; the owner keeps B10 and accepts going over.
 
 ## 2026-12-17 — Public repo; frontend on GitHub Pages
 - Context: the frontend is a static Angular SPA. GitHub Pages on a free account only publishes from public repositories.

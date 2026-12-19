@@ -5,7 +5,7 @@ Technical decisions go in `DECISIONS.md`, not here.
 
 ## Objectives
 
-Lab, not a commercial product. Success = in 8–12 effective hours, a booking app running end to end on real infrastructure: database, auth, frontend deployed on a public URL, code and backlog on GitHub. The secondary goal is to learn the full flow (repo → CI → deploy) and find out what is worth pushing further.
+Lab, not a commercial product. Success = in about 8–12 effective hours (owner accepts going over to keep the MVP complete), a booking app running end to end on real infrastructure: database, auth, frontend deployed on a public URL, code and backlog on GitHub. The secondary goal is to learn the full flow (repo → CI → deploy) and find out what is worth pushing further.
 
 It is not judged by customers or revenue. If something commercial shows up along the way, it goes to `SoftwareFactory/IDEAS.md` and gets scored there.
 
@@ -35,11 +35,11 @@ Not applicable (lab).
 
 Decisions of 2026-12-19 marked "(delegated)" follow the agent's recommendation after the external R1 review: the owner delegated them and may revisit any of them.
 
-- 2026-12-19 — The public URL is a portfolio demo with fictitious data, not for real customers; a visible notice says so (delegated).
+- 2026-12-19 — The public URL is a portfolio demo with fictitious data, not for real customers; a visible notice says so (owner decision).
 - 2026-12-19 — Phone bookings: the owner uses the same public booking page; no extra screen (delegated).
 - 2026-12-19 — Booking grid: Buenos Aires time, 30-day horizon, starts every 15 min from each day's opening (details in `BACKLOG.md`) (delegated).
 - 2026-12-19 — Cancelling an appointment that already started is not allowed, enforced in the database; reactivation is out of the MVP (delegated).
-- 2026-12-19 — If B5–B9 are not done by ~10 h, the B10 screen is cut and services/hours are edited in the Supabase dashboard; this changes the MVP above (delegated).
+- 2026-12-19 — The B10 settings screen stays in the MVP even if the lab goes over 12 h — the owner prefers a complete project over the budget cap (owner decision).
 - 2026-12-19 — If finishing the publish cycle conflicts with deeper testing/security work, publish first, without lowering checks already required (delegated).
 
 - 2026-12-17 — Lab end to end (DB + auth + deployed frontend + GitHub) instead of a commercial MVP — no validated commercial idea yet; producing teaches more than more analysis.
