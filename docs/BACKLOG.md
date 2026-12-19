@@ -10,15 +10,7 @@ Estimate (revised 2026-12-19 after the external R1 review): ~3 h used + 8–11.7
 
 ## Now (current increment)
 
-- [ ] R1 Owner review: schema, DB rules and security (stop here) — acceptance: owner reviewed migrations and SQL tests of B2–B4; requested changes applied or added to the backlog. External review received 2026-12-19 (`D:\Factory\Turnera-Pro-R1 - Devolución para Claudio.md`, local file); decisions recorded in `PRODUCT.md` and `DECISIONS.md`. Closes when R1-fix is done.
-- [ ] R1-fix Apply R1 review findings (~0.75h) — acceptance:
-  - `verify.ps1`: a step whose program cannot start is FAIL with non-zero exit (stale `$LASTEXITCODE` no longer gives PASS); proven with three cases after a passing step: program that does not start, exits 1, exits 0. Same fix proposed to the `SoftwareFactory` template.
-  - `test-db.ps1`: fails when there are no SQL tests; strict marker match; `Pop-Location` in `finally`; distinguishes infrastructure errors from assertion failures; matcher checked against sample outputs without touching the hosted DB.
-  - SQL tests isolated from existing data: use returned ids (never names) for updates, no fixed weekday/time that real data can occupy (or clear it inside the rolled-back block), check the violated constraint name where several could fire.
-  - Missing test cases added: anon cannot write any table; non-owner cannot see owners/hours nor modify/delete services and hours nor add itself as owner; missing JWT has no owner rights; owner cannot change service, price, duration or dates of an appointment; revoked owner loses access in the same session; ends before starts; active with `cancelled_at`; full containment; overlap across different services; unknown status; closing before opening; invalid price/duration.
-  - New migration: price checks reject `NaN` (services and snapshot); snapshot name not empty; phone normalized to digits with optional leading `+` and 8–15 digits; review owner and effective privileges of `public.rls_auto_enable()` (including `PUBLIC`) before revoking EXECUTE from anon/authenticated, and verify it still enables RLS afterwards.
-  - `try-api.ps1` reads the publishable key from configuration instead of a literal (gitleaks stays clean without weakening its rules).
-  - `supabase/config.jsonc` local `enable_signup` aligned with the hosted setting (disabled) or the difference documented.
+Empty: the next increment is B5 (top of Next).
 
 ## Next (approved, ordered)
 
@@ -52,6 +44,8 @@ Booking grid (decided 2026-12-19): business time zone America/Argentina/Buenos_A
 
 ## Done
 
+- [x] R1-fix Apply R1 review findings — 2026-12-19
+- [x] R1 Owner review: schema, DB rules and security — 2026-12-19
 - [x] B4 Security: RLS and owner — 2026-12-19
 - [x] B3 Rules in the database — 2026-12-17
 - [x] B2 Supabase project and schema — 2026-12-17
