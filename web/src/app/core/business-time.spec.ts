@@ -1,5 +1,6 @@
 import {
   addDays,
+  businessDayRange,
   businessToday,
   formatBusinessDate,
   formatLongDate,
@@ -32,5 +33,15 @@ describe('business-time', () => {
 
   it('formats prices in Argentine pesos', () => {
     expect(formatPrice(8000).replace(/\s/g, ' ')).toMatch(/^\$\s?8\.000,00$/);
+  });
+});
+
+describe('businessDayRange', () => {
+  it('returns the half-open range of a Buenos Aires day as UTC instants', () => {
+    expect(businessDayRange('2030-01-07')).toEqual({
+      start: '2030-01-07T03:00:00.000Z',
+      end: '2030-01-08T03:00:00.000Z',
+    });
+    expect(businessDayRange('2030-12-31').end).toBe('2031-01-01T03:00:00.000Z');
   });
 });

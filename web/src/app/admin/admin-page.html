@@ -1,0 +1,74 @@
+<section class="card">
+  <div class="top">
+    <h2>Agenda</h2>
+    <span class="muted">{{ email() }}</span>
+    <button type="button" (click)="auth.signOut()">Salir</button>
+  </div>
+
+  <div class="day">
+    <button type="button" aria-label="Día anterior" (click)="shiftDay(-1)">‹</button>
+    <input
+      type="date"
+      aria-label="Día"
+      [value]="date()"
+      [disabled]="cancelling()"
+      (change)="changeDate($any($event.target).value, $any($event.target))"
+    />
+    <button type="button" aria-label="Día siguiente" (click)="shiftDay(1)">›</button>
+  </div>
+  <p class="muted">{{ formatBusinessDate(date()) }} · horarios de Buenos Aires</p>
+
+  @if (message()) {
+    <p class="error" role="alert">{{ message() }}</p>
+  }
+
+  @switch (state()) {
+    @case ('loading') {
+      <p class="muted">Cargando turnos…</p>
+    }
+    @case ('error') {
+      <p class="error">No pudimos cargar la agenda.</p>
+      <button type="button" (click)="load()">Reintentar</button>
+    }
+    @default {
+      @if (items().length === 0) {
+        <p class="muted">No hay turnos ese día.</p>
+      } @else {
+        <ul class="list">
+          @for (item of items(); track item.id) {
+            <li class="item" [class.cancelled]="item.status === 'cancelled'">
+              <div>
+                <strong>{{ formatTime(item.starts_at) }}–{{ formatTime(item.ends_at) }}</strong>
+                · {{ item.service_name }}
+                @if (item.status === 'cancelled') {
+                  <span class="badge">Cancelado</span>
+                }
+                <br />
+                {{ item.customer_name }} ·
+                <a [href]="'tel:' + item.customer_phone">{{ item.customer_phone }}</a>
+              </div>
+              @if (confirming() === item.id) {
+                <div class="confirm" role="group" aria-label="Confirmar cancelación">
+                  <span>¿Cancelar este turno?</span>
+                  <button
+                    type="button"
+                    class="danger"
+                    [disabled]="cancelling()"
+                    (click)="confirmCancel()"
+                  >
+                    {{ cancelling() ? 'Cancelando…' : 'Sí, cancelar' }}
+                  </button>
+                  <button type="button" [disabled]="cancelling()" (click)="dismissCancel()">
+                    No
+                  </button>
+                </div>
+              } @else if (canCancel(item)) {
+                <button type="button" (click)="askCancel(item.id)">Cancelar</button>
+              }
+            </li>
+          }
+        </ul>
+      }
+    }
+  }
+</section>

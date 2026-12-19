@@ -2,7 +2,7 @@
 
 Owner: **development session**. Updated at the end of every session.
 
-Planned: 2026-12-17 · Budget: 8–12 effective hours · Used: ~7.5 h
+Planned: 2026-12-17 · Budget: 8–12 effective hours · Used: ~8.25 h
 
 ## Current state
 
@@ -10,9 +10,11 @@ Planning done: product, backlog and decisions written. Repo: https://github.com/
 
 ## Next step
 
-B8 in progress on local branch `b8-owner-login` (not pushed). Done locally: migration `20261219210000_b8_am_i_owner.sql` (applied to the hosted DB 2026-12-19 with owner approval; dry run showed only this migration), SQL test `supabase/tests/am_i_owner.sql` (`test-db.ps1 -Yes`: 6/6 files PASS, rolled back), `core/auth.ts` (5-state session service), `core/owner.guard.ts`, `/login` page, `/admin` shell with logout. 45 unit tests; `verify.ps1` PASS (.NET SKIP).
+B8 merged (PR #21; migration `am_i_owner` applied, SQL tests 6/6 PASS); B8 stays unticked until the real login check in L1 (owner types the password).
 
-Left for B8: manual login check in the browser with the owner's real credentials (the owner types the password; done at the end in L1), then tick B8. Code can be pushed/merged before that.
+B9 in progress on local branch `b9-agenda` (not pushed). Done locally: migration `20261219220000_b9_cancel_appointment.sql` (`cancel_appointment(id)`: explicit owner check, codes FORBIDDEN / INVALID_INPUT / NOT_FOUND / ALREADY_CANCELLED / PAST, strictly-future start, `cancelled_at` set by the DB; revokes the direct UPDATE on appointments) — **not applied to the hosted DB yet, needs owner approval** because it removes a grant; SQL test `supabase/tests/cancel_appointment.sql` and an adapted `access_control.sql` (**not run yet**); `/admin` day agenda (active and cancelled, date navigation, cancel with confirmation, always re-reads). 60 unit tests; `verify.ps1` PASS (.NET SKIP).
+
+Left for B9: owner approves applying the migration and running `test-db.ps1 -Yes`; real cancellation check in the browser (L1; the test appointment id 115 on Monday 2026-12-21 10:00 can be used); tick B9; push/PR/merge. Then B10.
 
 Demo data on the hosted DB (loaded 2026-12-19 with owner approval): services "Corte de pelo (demo)" and "Color (demo)"; hours Mon–Fri 09:00–18:00; one test appointment (id 115, Monday 2026-12-21 10:00, "Prueba Demo") until B9 can cancel it.
 
@@ -46,10 +48,11 @@ Deferred from the R2 review (see `BACKLOG.md`): I3 as optional B14, I6/M2/M3/M7 
 | 2026-12-19 | ~1.75 | B7: page, API wrapper, tests, browser check (approximate) |
 | 2026-12-19 | ~0.5 | R2-fix: frontend regressions, SQL test edits (approximate) |
 | 2026-12-19 | ~0.75 | Demo data, first real booking, R2 close, B8 code and tests (approximate) |
+| 2026-12-19 | ~0.75 | B8 migration and merge, B9 code and tests (approximate) |
 
 Remaining mandatory estimate after R2 review: ~5–7.5 h (R2 review, owner-approved 2026-12-19; backlog items added to B8, B9, B11, B12 and optional B14).
 
-Total effective hours: ~7.5
+Total effective hours: ~8.25
 
 ## Commercial evaluation
 

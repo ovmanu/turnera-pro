@@ -57,3 +57,15 @@ const priceFormat = new Intl.NumberFormat('es-AR', { style: 'currency', currency
 export function formatPrice(price: number): string {
   return priceFormat.format(price);
 }
+
+/**
+ * [start, end) of a YYYY-MM-DD business day as ISO instants. Buenos Aires has no daylight
+ * saving time (fixed UTC-3), so a constant offset is exact.
+ */
+export function businessDayRange(date: string): { start: string; end: string } {
+  const next = addDays(date, 1);
+  return {
+    start: new Date(`${date}T00:00:00-03:00`).toISOString(),
+    end: new Date(`${next}T00:00:00-03:00`).toISOString(),
+  };
+}
