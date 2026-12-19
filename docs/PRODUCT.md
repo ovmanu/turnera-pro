@@ -36,7 +36,7 @@ Not applicable (lab).
 Decisions of 2026-12-19 marked "(delegated)" follow the agent's recommendation after the external R1 review: the owner delegated them and may revisit any of them.
 
 - 2026-12-19 — The public URL is a portfolio demo with fictitious data, not for real customers; a visible notice says so (owner decision).
-- 2026-12-19 — Phone bookings: the owner uses the same public booking page; no extra screen (delegated).
+- 2026-12-19 — Phone bookings: for the MVP the owner books them from the public page while signed in as owner; a dedicated admin screen is an optional last item (B13) (owner decision).
 - 2026-12-19 — Booking grid: Buenos Aires time, 30-day horizon, starts every 15 min from each day's opening (details in `BACKLOG.md`) (delegated).
 - 2026-12-19 — Cancelling an appointment that already started is not allowed, enforced in the database; reactivation is out of the MVP (delegated).
 - 2026-12-19 — The B10 settings screen stays in the MVP even if the lab goes over 12 h — the owner prefers a complete project over the budget cap (owner decision).
