@@ -47,8 +47,11 @@ function Invoke-Sql([string]$sql) {
     [System.IO.File]::WriteAllText($file, $sql, (New-Object System.Text.UTF8Encoding $false))
     try {
         Push-Location $root
+        # The CLI writes progress to stderr; with 'Stop', PowerShell 5.1 would turn that
+        # first stderr line into a terminating error and lose the result of SQL that ran.
+        $ErrorActionPreference = 'Continue'
         try { $out = (& npx -y $cli db query --remote --file $file --yes 2>&1 | Out-String) }
-        finally { Pop-Location }
+        finally { Pop-Location; $ErrorActionPreference = 'Stop' }
     } finally { Remove-Item -LiteralPath $file -ErrorAction SilentlyContinue }
     $start = $out.IndexOf('{')
     if ($start -lt 0) { throw "Unexpected CLI output:`n$out" }
@@ -94,7 +97,8 @@ select (select id from svc) as service_id, (select day from d) as day,
     $slotsResp = $client.SendAsync((New-RpcRequest 'get_available_slots' @{ p_service_id = $serviceId; p_date = $day })).Result
     $slotsText = $slotsResp.Content.ReadAsStringAsync().Result
     if (-not $slotsResp.IsSuccessStatusCode) { throw "get_available_slots failed: $slotsText" }
-    $slots = @($slotsText | ConvertFrom-Json)
+    # ForEach-Object unrolls the array: in PS 5.1 ConvertFrom-Json emits it as a single object.
+    $slots = @(($slotsText | ConvertFrom-Json) | ForEach-Object { $_ })
     if ($slots.Count -eq 0) { throw "No free slot on $day to test with." }
     $slot = [string]$slots[0].starts_at
     Write-Host "slot: $slot"

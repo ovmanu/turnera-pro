@@ -2,7 +2,7 @@
 
 Owner: **development session**. Updated at the end of every session.
 
-Planned: 2026-12-17 · Budget: 8–12 effective hours · Used: ~4 h
+Planned: 2026-12-17 · Budget: 8–12 effective hours · Used: ~4.5 h
 
 ## Current state
 
@@ -10,7 +10,7 @@ Planning done: product, backlog and decisions written. Repo: https://github.com/
 
 ## Next step
 
-B5 done (2026-12-19) on branch `b5-slots`: migration `b5_slots` applied; `test-db.ps1 -Yes`: 4/4 files PASS; REST smoke test as anon: `list_active_services` 200 `[]`, `get_available_slots` with an unknown service 400 `INVALID_SERVICE`, `settings` 401, `private.grid_slots` not exposed (404). Waiting for owner approval to push and open the PR. Next: B6 (`book_appointment`), reusing `private.grid_slots`.
+B6 done (2026-12-19) on branch `b6-booking`: migration `b6_booking` applied; `test-db.ps1 -Yes`: 5/5 files PASS; `test-concurrency.ps1 -Yes` (5 parallel anon bookings of one slot through the API): 1 confirmed, 4 `SLOT_TAKEN`, 1 row stored, test data cleaned up (DB verified empty: 0 services, 0 hours, 0 appointments). Waiting for owner approval to push, open and merge the PR. Next: B7 (public booking page), then R2.
 
 ## Blockers and questions for product
 
@@ -23,6 +23,7 @@ B5 done (2026-12-19) on branch `b5-slots`: migration `b5_slots` applied; `test-d
 - Supabase advisors after B5: `anon/authenticated_security_definer_function_executable` WARN on `list_active_services` and `get_available_slots`: intended (public RPCs, see `DECISIONS.md`).
 - `verify.ps1` fix still to be proposed to the `SoftwareFactory` template (same code).
 - Publishable key in the frontend (B7/B11) will be flagged by gitleaks `generic-api-key`; decide then how to allow that one public value without weakening the rules.
+- `test-concurrency.ps1` creates real rows for a few seconds (test service visible in the public catalog) and removes them; a first run on 2026-12-19 left a test service and one hours row because of a script bug (fixed), removed by hand with a narrow delete.
 - SQL tests run against the hosted project (no Docker) and need `-Yes`, i.e. owner consent per run; they are not part of `verify.ps1`.
 
 ## Time log
@@ -35,8 +36,9 @@ B5 done (2026-12-19) on branch `b5-slots`: migration `b5_slots` applied; `test-d
 | 2026-12-19 | ~0.5 | Owner user, API smoke test, R1 review and external review intake (approximate) |
 | 2026-12-19 | ~0.75 | R1 decisions and R1-fix (approximate) |
 | 2026-12-19 | ~0.25 | Issues sync, B5 (approximate) |
+| 2026-12-19 | ~0.5 | B6 and concurrency test (approximate) |
 
-Total effective hours: ~4
+Total effective hours: ~4.5
 
 ## Commercial evaluation
 

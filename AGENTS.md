@@ -34,6 +34,7 @@ Small experiment (a few hours, one conversation): a single `README.md` with sect
 - Run locally: `cd web; npm start` (http://localhost:4200)
 - Full verification: `./scripts/verify.ps1`
 - DB tests (hosted project, rolled back, needs owner consent): `./scripts/test-db.ps1 -Yes`
+- Concurrent booking test (hosted project, creates and removes test rows, needs owner consent): `./scripts/test-concurrency.ps1 -Yes`
 
 ## Factory context
 
