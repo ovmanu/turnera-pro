@@ -45,6 +45,8 @@ Next: merge of `r2-fix` (PR); owner closes R2; then B8.
 | 2026-12-19 | ~1.75 | B7: page, API wrapper, tests, browser check (approximate) |
 | 2026-12-19 | ~0.5 | R2-fix: frontend regressions, SQL test edits (approximate) |
 
+Remaining mandatory estimate after R2 review: ~5–7.5 h (R2 review, owner-approved 2026-12-19; backlog items added to B8, B9, B11, B12 and optional B14).
+
 Total effective hours: ~6.75
 
 ## Commercial evaluation
