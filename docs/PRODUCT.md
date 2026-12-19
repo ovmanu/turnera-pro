@@ -5,7 +5,7 @@ Technical decisions go in `DECISIONS.md`, not here.
 
 ## Objectives
 
-Lab, not a commercial product. Success = in 8–12 effective hours, a booking app running end to end on real infrastructure: database, auth, frontend deployed on a public URL, code and backlog on GitHub. The secondary goal is to learn the full flow (repo → CI → deploy) and find out what is worth pushing further.
+Lab, not a commercial product. Success = in about 8–12 effective hours (owner accepts going over to keep the MVP complete), a booking app running end to end on real infrastructure: database, auth, frontend deployed on a public URL, code and backlog on GitHub. The secondary goal is to learn the full flow (repo → CI → deploy) and find out what is worth pushing further.
 
 It is not judged by customers or revenue. If something commercial shows up along the way, it goes to `SoftwareFactory/IDEAS.md` and gets scored there.
 
@@ -27,7 +27,20 @@ Turnera Express only lives in one browser: the owner types every appointment by 
 
 Not applicable (lab).
 
+## Known limitations (accepted for the lab)
+
+- Anyone can book with invented data and occupy slots; RLS cannot verify a customer's identity. Mitigations: 30-day horizon, validation in PostgreSQL, no double submit in the UI, visible demo notice. Deliberate abuse is not prevented. Re-evaluate before accepting real customers (H).
+
 ## Product decisions
+
+Decisions of 2026-12-19 marked "(delegated)" follow the agent's recommendation after the external R1 review: the owner delegated them and may revisit any of them.
+
+- 2026-12-19 — The public URL is a portfolio demo with fictitious data, not for real customers; a visible notice says so (owner decision).
+- 2026-12-19 — Phone bookings: for the MVP the owner books them from the public page while signed in as owner; a dedicated admin screen is an optional last item (B13) (owner decision).
+- 2026-12-19 — Booking grid: starts every 15 or 30 min from each day's opening, chosen by the owner in settings, default 30; Buenos Aires time; bookable up to 30 days ahead (owner decision). Details in `BACKLOG.md`.
+- 2026-12-19 — Cancelling an appointment that already started is not allowed, enforced in the database; reactivation is out of the MVP (delegated).
+- 2026-12-19 — The B10 settings screen stays in the MVP even if the lab goes over 12 h — the owner prefers a complete project over the budget cap (owner decision).
+- 2026-12-19 — If finishing the publish cycle conflicts with deeper testing/security work, publish first, without lowering checks already required (owner decision).
 
 - 2026-12-17 — Lab end to end (DB + auth + deployed frontend + GitHub) instead of a commercial MVP — no validated commercial idea yet; producing teaches more than more analysis.
 - 2026-12-17 — Appointment model (reuse Turnera Express rules), not restaurant table reservations — table booking did not interest the owner; reuse keeps the effort on the new parts.

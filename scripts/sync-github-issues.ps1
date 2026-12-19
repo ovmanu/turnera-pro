@@ -33,7 +33,9 @@ $lines = Get-Content -LiteralPath $backlog -Encoding UTF8
 
 # Item line: "- [ ] B3 Title (~1.5h) <em dash> acceptance: criteria"
 $dash = [char]0x2014
-$itemPattern = '^- \[( |x)\] (B\d+) (.+?) \(~[\d.]+h\) ' + $dash + ' acceptance: (.+)$'
+$enDash = [char]0x2013
+# Estimate is a number or a range: (~1h) or (~1-1.5h) with an en dash.
+$itemPattern = '^- \[( |x)\] (B\d+) (.+?) \(~[\d.]+(?:' + $enDash + '[\d.]+)?h\) ' + $dash + ' acceptance: (.+)$'
 
 $items = New-Object System.Collections.Generic.List[object]
 $section = ''
@@ -43,7 +45,8 @@ foreach ($line in $lines) {
     if ($line -match $itemPattern) {
         if ($Matches[1] -eq 'x') { continue }
         $items.Add([pscustomobject]@{ Id = $Matches[2]; Title = $Matches[3]; Acceptance = $Matches[4] })
-    } elseif ($line -match '^- \[') {
+    } elseif ($line -match '^- \[( |x)\] B\d+') {
+        # R items (owner review checkpoints) are not mirrored; malformed B items are reported.
         Write-Warning "Line not recognized as a backlog item, skipped: $line"
     }
 }

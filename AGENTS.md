@@ -30,9 +30,10 @@ Small experiment (a few hours, one conversation): a single `README.md` with sect
 - Angular 22 (standalone, zoneless, strict), Vitest, angular-eslint. Node `^22.22.3 || ^24.15.0 || >=26`.
 - Build: `cd web; npm run build`
 - Test: `cd web; npm test -- --watch=false`
-- Lint: `cd web; npm run lint`
+- Lint (angular-eslint + Prettier check): `cd web; npm run lint`; format: `npm run format`
 - Run locally: `cd web; npm start` (http://localhost:4200)
 - Full verification: `./scripts/verify.ps1`
+- DB tests (hosted project, rolled back, needs owner consent): `./scripts/test-db.ps1 -Yes`
 
 ## Factory context
 
@@ -44,7 +45,7 @@ This product belongs to a personal software production initiative. Detailed rule
 
 Non-negotiable:
 
-- The 8–12 hour budget is real. When scope and deadline conflict, propose cutting scope; do not silently extend.
+- The 8–12 hour budget is a target, not a cap: the owner keeps the MVP complete (B10 included) even if it goes over (2026-12-19, see `docs/PRODUCT.md`). Report hours honestly in `STATUS.md`; never extend scope silently.
 - Product scope is defined in `docs/PRODUCT.md`. Anything else goes to its "Out of scope" list unless approved.
 - No paid services, paid APIs or recurring costs without explicit approval.
 - Simple, proportional architecture: modular monolith, no speculative abstractions.
@@ -52,6 +53,7 @@ Non-negotiable:
 
 ## Product-specific rules
 
+- One short branch per backlog item (e.g. `b3-db-rules`), merged into `main` when the owner approves the push.
 - Booking rules follow Turnera Express (`D:\Factory\labs\turnera-express\README.md`): half-open intervals, cancelled appointments are kept and free the slot, appointments store a service snapshot, errors return stable `{ code }` values.
 - Business rules live in the database (constraints, RLS, RPC). The frontend never decides availability on its own.
 - The anon key is public by design; the service role key never goes into the repo or the frontend.
