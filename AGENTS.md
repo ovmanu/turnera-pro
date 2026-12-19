@@ -45,7 +45,7 @@ This product belongs to a personal software production initiative. Detailed rule
 
 Non-negotiable:
 
-- The 8–12 hour budget is real. When scope and deadline conflict, propose cutting scope; do not silently extend.
+- The 8–12 hour budget is a target, not a cap: the owner keeps the MVP complete (B10 included) even if it goes over (2026-12-19, see `docs/PRODUCT.md`). Report hours honestly in `STATUS.md`; never extend scope silently.
 - Product scope is defined in `docs/PRODUCT.md`. Anything else goes to its "Out of scope" list unless approved.
 - No paid services, paid APIs or recurring costs without explicit approval.
 - Simple, proportional architecture: modular monolith, no speculative abstractions.

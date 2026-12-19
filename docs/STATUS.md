@@ -16,7 +16,7 @@ B4 done (2026-12-19): owner Auth user created in the dashboard (auto-confirmed) 
 
 ## Blockers and questions for product
 
-- None. The five R1 decisions and the reviewer's questions were resolved on 2026-12-19 by delegation (see `PRODUCT.md` and `DECISIONS.md`); the owner may revisit them.
+- None. The R1 decisions and the reviewer's questions were resolved on 2026-12-19, mostly by the owner and the rest by delegation (see `PRODUCT.md` and `DECISIONS.md`).
 - Existing GitHub issues #5–#12 keep their original criteria (the sync script does not update issues); `BACKLOG.md` is the source of truth.
 
 ## Open issues and temporary shortcuts

@@ -40,7 +40,7 @@ Decisions of 2026-12-19 marked "(delegated)" follow the agent's recommendation a
 - 2026-12-19 — Booking grid: starts every 15 or 30 min from each day's opening, chosen by the owner in settings, default 30; Buenos Aires time; bookable up to 30 days ahead (owner decision). Details in `BACKLOG.md`.
 - 2026-12-19 — Cancelling an appointment that already started is not allowed, enforced in the database; reactivation is out of the MVP (delegated).
 - 2026-12-19 — The B10 settings screen stays in the MVP even if the lab goes over 12 h — the owner prefers a complete project over the budget cap (owner decision).
-- 2026-12-19 — If finishing the publish cycle conflicts with deeper testing/security work, publish first, without lowering checks already required (delegated).
+- 2026-12-19 — If finishing the publish cycle conflicts with deeper testing/security work, publish first, without lowering checks already required (owner decision).
 
 - 2026-12-17 — Lab end to end (DB + auth + deployed frontend + GitHub) instead of a commercial MVP — no validated commercial idea yet; producing teaches more than more analysis.
 - 2026-12-17 — Appointment model (reuse Turnera Express rules), not restaurant table reservations — table booking did not interest the owner; reuse keeps the effort on the new parts.
