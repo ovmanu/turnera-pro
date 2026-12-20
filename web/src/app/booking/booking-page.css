@@ -95,3 +95,17 @@ button.primary {
   border: 1px solid #bbb;
   border-radius: 0.5rem;
 }
+
+.owner-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.owner-title {
+  margin: 0;
+  font-size: 1.25rem;
+}

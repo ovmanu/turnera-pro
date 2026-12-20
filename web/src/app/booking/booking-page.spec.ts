@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { vi } from 'vitest';
 import { BookingApi, BookingError, Confirmation, Service } from './booking-api';
 import { BookingPage } from './booking-page';
@@ -245,5 +246,52 @@ describe('BookingPage', () => {
     page.customerName.set('  ');
     page.customerPhone.set('1155551234');
     expect(page.canSubmit()).toBe(false);
+  });
+
+  it('has no owner links on the public page', async () => {
+    const { el } = await create();
+    expect(el.querySelector('.owner-bar')).toBeNull();
+    expect(el.querySelector('a[href="/admin"]')).toBeNull();
+  });
+
+  describe('owner mode (B13)', () => {
+    async function createOwner() {
+      TestBed.configureTestingModule({ providers: [provideRouter([])] });
+      const fixture = TestBed.createComponent(BookingPage);
+      fixture.componentRef.setInput('owner', true);
+      await fixture.whenStable();
+      return {
+        fixture,
+        page: fixture.componentInstance,
+        el: fixture.nativeElement as HTMLElement,
+      };
+    }
+
+    it('shows the phone-booking header and a link back instead of the demo notice', async () => {
+      const { el } = await createOwner();
+      expect(el.querySelector('.demo-notice')).toBeNull();
+      expect(el.querySelector('.owner-title')?.textContent).toContain('Reservar por teléfono');
+      expect(el.querySelector('.owner-bar a')?.getAttribute('href')).toBe('/admin');
+    });
+
+    it('books through the same API and offers to go back to the agenda', async () => {
+      const { fixture, page, el } = await createOwner();
+      await chooseSlotAndFill(fixture, page);
+      expect(el.querySelector('form h2')?.textContent).toContain('Datos del cliente');
+      await page.submit();
+      await fixture.whenStable();
+      expect(api.book).toHaveBeenCalledWith(1, slotA, 'Ana', '1155551234');
+      expect(el.querySelector('.confirmation')?.textContent).toContain('Turno reservado');
+      expect(el.querySelector('.confirmation a')?.getAttribute('href')).toBe('/admin');
+    });
+
+    it('shows the same database error messages', async () => {
+      api.book.mockRejectedValue(new BookingError('SLOT_TAKEN'));
+      const { fixture, page, el } = await createOwner();
+      await chooseSlotAndFill(fixture, page);
+      await page.submit();
+      await fixture.whenStable();
+      expect(el.querySelector('[role="alert"]')?.textContent).toContain('se acaba de ocupar');
+    });
   });
 });

@@ -1,6 +1,13 @@
-<p class="demo-notice" role="note">
-  Demo de portfolio: no es un negocio real. Usá datos ficticios.
-</p>
+@if (owner()) {
+  <div class="owner-bar">
+    <h1 class="owner-title">Reservar por teléfono</h1>
+    <a routerLink="/admin">Volver a la agenda</a>
+  </div>
+} @else {
+  <p class="demo-notice" role="note">
+    Demo de portfolio: no es un negocio real. Usá datos ficticios.
+  </p>
+}
 
 @if (confirmation(); as c) {
   <section class="card confirmation" aria-live="polite">
@@ -11,6 +18,9 @@
       {{ formatTime(c.ends_at) }} (hora de Buenos Aires)
     </p>
     <button type="button" (click)="startOver()">Reservar otro turno</button>
+    @if (owner()) {
+      <a routerLink="/admin">Volver a la agenda</a>
+    }
   </section>
 } @else {
   <section class="card">
@@ -97,8 +107,12 @@
 
   @if (service() && slot()) {
     <form class="card" (submit)="$event.preventDefault(); submit()">
-      <h2>3. Tus datos</h2>
-      <p class="muted">Es una demo: usá datos ficticios, no ingreses teléfonos reales.</p>
+      @if (owner()) {
+        <h2>3. Datos del cliente</h2>
+      } @else {
+        <h2>3. Tus datos</h2>
+        <p class="muted">Es una demo: usá datos ficticios, no ingreses teléfonos reales.</p>
+      }
       <label class="field">
         <span>Nombre</span>
         <input
