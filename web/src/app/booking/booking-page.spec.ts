@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { vi } from 'vitest';
 import { BookingApi, BookingError, Confirmation, Service } from './booking-api';
 import { BookingPage } from './booking-page';
@@ -39,7 +39,9 @@ describe('BookingPage', () => {
       getSlots: vi.fn().mockResolvedValue([slotA, slotB]),
       book: vi.fn().mockResolvedValue(confirmation),
     };
-    TestBed.configureTestingModule({ providers: [{ provide: BookingApi, useValue: api }] });
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: BookingApi, useValue: api }],
+    });
   });
 
   async function create() {
@@ -399,6 +401,38 @@ describe('BookingPage', () => {
       op.customerName.set('Phone');
       op.customerPhone.set('1155551234');
       expect(op.canSubmit()).toBe(true);
+    });
+  });
+
+  describe('B27 preselect from the landing link', () => {
+    async function createWithQuery(servicio: string | null) {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [
+          { provide: BookingApi, useValue: api },
+          {
+            provide: ActivatedRoute,
+            useValue: {
+              snapshot: { queryParamMap: convertToParamMap(servicio ? { servicio } : {}) },
+            },
+          },
+        ],
+      });
+      const fixture = TestBed.createComponent(BookingPage);
+      await fixture.whenStable();
+      return fixture.componentInstance;
+    }
+
+    it('selects the linked service and loads its slots', async () => {
+      const page = await createWithQuery('2');
+      expect(page.service()?.id).toBe(2);
+      expect(api.getSlots).toHaveBeenCalledWith(2, page.date());
+    });
+
+    it('ignores an unknown or missing id', async () => {
+      expect((await createWithQuery('999')).service()).toBeNull();
+      expect((await createWithQuery('abc')).service()).toBeNull();
+      expect((await createWithQuery(null)).service()).toBeNull();
     });
   });
 

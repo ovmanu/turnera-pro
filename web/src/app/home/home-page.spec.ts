@@ -38,7 +38,9 @@ describe('HomePage', () => {
     expect(el.textContent).toContain('Lunes a viernes · 09:00–18:00');
     const links = Array.from(el.querySelectorAll('a'));
     expect(links.length).toBe(3);
-    for (const a of links) expect(a.getAttribute('href')).toBe('/reservar');
+    for (const a of links) expect(a.getAttribute('href')).toMatch(/^\/reservar(\?servicio=\d+)?$/);
+    // each service card pre-selects its own service on the booking page
+    expect(links.filter((a) => a.getAttribute('href') === '/reservar?servicio=2').length).toBe(1);
   });
 
   it('shows an empty state without services', async () => {
