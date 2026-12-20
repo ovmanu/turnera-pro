@@ -54,9 +54,13 @@ describe('AdminPage', () => {
     expect(el.textContent).toContain('Corte');
   });
 
-  it('links to the phone booking screen (B13)', async () => {
+  it('does not repeat the owner menu links or sign-out (they live in the header, B21)', async () => {
     const { el } = await create();
-    expect(el.querySelector('a[href="/admin/reservar"]')?.textContent).toContain('Reservar turno');
+    expect(el.querySelector('a[href="/admin/reservar"]')).toBeNull();
+    expect(el.querySelector('a[href="/admin/ajustes"]')).toBeNull();
+    expect(Array.from(el.querySelectorAll('button')).some((b) => b.textContent === 'Salir')).toBe(
+      false,
+    );
   });
 
   it('shows an empty day, and an error with retry', async () => {

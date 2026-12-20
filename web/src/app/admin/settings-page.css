@@ -6,9 +6,10 @@
 }
 
 .card {
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
-  padding: 1rem;
+  border-radius: 1rem;
+  padding: 1.25rem;
   margin: 1rem 0;
 }
 
@@ -131,11 +132,11 @@ button:disabled {
 button.primary {
   background: var(--color-primary);
   border-color: var(--color-primary);
-  color: var(--color-surface);
+  color: var(--color-primary-contrast);
 }
 
 button.danger {
   background: var(--color-danger);
   border-color: var(--color-danger);
-  color: var(--color-surface);
+  color: var(--color-primary-contrast);
 }
