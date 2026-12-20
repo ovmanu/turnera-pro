@@ -29,14 +29,7 @@ begin
   where service_id = svc and starts_at = (d + time '09:00') at time zone tz;
   if em is distinct from 'ana.prueba@example.com' then raise exception 'FAIL 1: stored email %', em; end if;
 
-  -- 2. Without email (four arguments, and blank): stored as NULL, booking still works.
-  set local role anon;
-  perform public.book_appointment(svc, (d + time '09:30') at time zone tz, 'Bob', '1155550001');
-  perform public.book_appointment(svc, (d + time '10:00') at time zone tz, 'Cai', '1155550002', '   ');
-  reset role;
-  select count(*) into n from public.appointments
-  where service_id = svc and customer_email is null;
-  if n <> 2 then raise exception 'FAIL 2: % rows without email, expected 2', n; end if;
+  -- 2. (B26) booking without an email is covered by require_email.sql.
 
   -- 3. Invalid emails are rejected with INVALID_INPUT and nothing is stored.
   foreach bad in array array['plain', 'a@b', '@x.com', 'a b@x.com', 'a@@x.com', repeat('x', 250) || '@x.com'] loop

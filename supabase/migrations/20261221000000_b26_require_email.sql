@@ -1,15 +1,7 @@
--- B26 (PENDING, NOT in supabase/migrations on purpose): require the customer email in the database.
--- Decided by the owner on 2026-12-20 (voice call, to be confirmed in writing before applying).
--- DO NOT apply before the stage-2 frontend is deployed: the old frontend sends no email, so every
--- public booking would fail with INVALID_INPUT. Rule: email required unless private.is_owner()
--- (the owner may book by phone without it); NULL stays valid for historical rows.
---
--- To apply (only with the owner's written approval, after the frontend deploy is verified):
---   1. git mv supabase/pending/20261221000000_b26_require_email.sql supabase/migrations/
---   2. replace supabase/tests/customer_email.sql section 2 (anon without email works) by the cases
---      of supabase/pending/b26_require_email_test.sql, or move that file into supabase/tests/
---   3. supabase db push --remote, then scripts/test-db.ps1 -Yes
--- The signature does not change (CREATE OR REPLACE keeps the grants).
+-- B26: require the customer email in the database unless the caller is the owner (phone bookings).
+-- Owner decision 2026-12-20; applied after the stage-2 frontend was deployed and verified (the
+-- old frontend sent no email and would have failed with INVALID_INPUT). NULL stays valid for
+-- historical rows. CREATE OR REPLACE keeps the signature and the grants.
 
 create or replace function public.book_appointment(
   p_service_id bigint,
