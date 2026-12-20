@@ -31,6 +31,13 @@ Not applicable (lab).
 
 - Anyone can book with invented data and occupy slots; RLS cannot verify a customer's identity. Mitigations: 30-day horizon, validation in PostgreSQL, no double submit in the UI, visible demo notice. Deliberate abuse is not prevented. Re-evaluate before accepting real customers (H).
 
+- Demo of one business and one owner, fictitious data only. Names and phones typed by visitors are stored and visible to the owner, including for cancelled appointments (cancelling keeps the row). Review and clean demo data by hand (for example weekly and when the lab is closed); nothing is deleted automatically. Do not use real data without a privacy, retention, backup and abuse review and a separate development database.
+- The owner logs in from GitHub Pages, an origin shared with every project of the account. The password goes to Supabase, not to GitHub, but GitHub advises against Pages for sensitive operations and the session lives in localStorage. Accepted for the demo: password used only here, dedicated browser profile, sign out when done. Revisit before real customers (isolated origin or own domain).
+- Supabase leaked-password protection needs a paid plan and is off (advisor WARN accepted); the minimum password length is 12.
+- A lost response when booking can leave the result uncertain (no idempotency key); the UI says so and refreshes the slots. A service price or duration changed by the owner while a customer is booking applies at confirmation (optional B14). Date limits can differ by a few hours across midnight, and name whitespace trimming differs slightly between JavaScript and PostgreSQL.
+- No service-level guarantee: free plans, project may pause or change limits; check costs and limits again before relying on it.
+- `scripts/test-concurrency.ps1` and the SQL tests touch the hosted database; they are run by hand with consent, never from CI.
+
 ## Product decisions
 
 Decisions of 2026-12-19 marked "(delegated)" follow the agent's recommendation after the external R1 review: the owner delegated them and may revisit any of them.

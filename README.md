@@ -2,6 +2,10 @@
 
 Lab: appointment booking where customers book themselves from a public page and the owner manages agenda, services and hours. Angular + Supabase. Not a commercial product.
 
+**Live demo:** https://ovmanu.github.io/turnera-pro/ (portfolio demo with fictitious data; please do not enter real names or phone numbers). The owner panel is at `/#/login`; it needs the owner account, which is not public.
+
+Stack: Angular 22 (standalone, zoneless, signals) on GitHub Pages; Supabase (PostgreSQL with RLS and SQL functions, Auth) as the only backend. Business rules live in the database. Cost: 0 (free plans).
+
 - Scope and decisions: [`docs/PRODUCT.md`](docs/PRODUCT.md), [`docs/DECISIONS.md`](docs/DECISIONS.md)
 - Backlog: [`docs/BACKLOG.md`](docs/BACKLOG.md) (source of truth), mirrored as [issues](https://github.com/ovmanu/turnera-pro/issues) and on the [project board](https://github.com/users/ovmanu/projects/2)
 - Current state: [`docs/STATUS.md`](docs/STATUS.md)
@@ -33,6 +37,14 @@ Runs build, tests (Vitest), lint (angular-eslint), `npm audit` and gitleaks (if 
 `.github/workflows/ci.yml` runs on every push and pull request: install from the lockfile, production build with `--base-href /turnera-pro/`, tests, lint and Prettier, `npm audit --omit=dev --audit-level=high`, gitleaks (pinned release, checksum verified, working tree and history) and a check of the built artifact (base href, no source maps, no secret-looking values). Any failing or missing step fails the run. Only a push to `main` publishes `web/dist/turnera-pro/browser/` to GitHub Pages (job `deploy`, environment `github-pages`); pull requests never deploy. The app uses hash routes (`/#/`, `/#/login`, `/#/admin`) so reloads work on Pages without a 404 fallback. No secrets are needed: the Supabase URL and the publishable key are public by design and live in `web/src/app/core/supabase-config.ts`.
 
 One-time setup by the owner: GitHub repository Settings > Pages > Source = GitHub Actions, then Enforce HTTPS. Database migrations are never run by the deploy.
+
+## Database tests
+
+`./scripts/test-db.ps1 -Yes` runs the SQL tests in `supabase/tests/` against the hosted project inside rolled-back transactions; it needs the Supabase CLI login and explicit consent (`-Yes`). `scripts/test-concurrency.ps1` writes real rows for a few seconds: do not run it against an active demo without a disposable setup. Neither is part of CI.
+
+## Known limitations
+
+See [`docs/PRODUCT.md`](docs/PRODUCT.md) (accepted limitations): fictitious data only, anyone can book with invented data and occupy slots, the owner logs in from a shared GitHub Pages origin, no leaked-password protection (paid Supabase plan), no idempotent booking retries, one business and one owner.
 
 ## Sync backlog to GitHub issues
 
