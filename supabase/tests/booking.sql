@@ -42,7 +42,7 @@ begin
 
   -- 2. anon books a free slot; snapshot comes from the service, input is normalized.
   set local role anon;
-  select * into r from public.book_appointment(svc60, (d + time '10:00') at time zone tz, '  Ana Pérez ', '+54 9 (11) 5555-1234');
+  select * into r from public.book_appointment(svc60, (d + time '10:00') at time zone tz, '  Ana Pérez ', '+54 9 (11) 5555-1234', 'test@example.com');
   reset role;
   if r.service_name is distinct from '__color__'
      or r.starts_at is distinct from (d + time '10:00') at time zone tz
@@ -67,7 +67,7 @@ begin
   -- 4a. Same slot again, and an overlapping start of another service.
   begin
     set local role anon;
-    perform public.book_appointment(svc60, (d + time '10:00') at time zone tz, 'Bob', '1155550000');
+    perform public.book_appointment(svc60, (d + time '10:00') at time zone tz, 'Bob', '1155550000', 'test@example.com');
     raise exception 'FAIL 4a: double booking accepted';
   exception when raise_exception then
     get stacked diagnostics msg = message_text;
@@ -75,7 +75,7 @@ begin
   end;
   begin
     set local role anon;
-    perform public.book_appointment(svc30, (d + time '10:30') at time zone tz, 'Bob', '1155550000');
+    perform public.book_appointment(svc30, (d + time '10:30') at time zone tz, 'Bob', '1155550000', 'test@example.com');
     raise exception 'FAIL 4b: overlapping booking accepted';
   exception when raise_exception then
     get stacked diagnostics msg = message_text;
@@ -84,7 +84,7 @@ begin
   -- 4c. Off the grid, ending after closing, closed day, beyond the horizon.
   begin
     set local role anon;
-    perform public.book_appointment(svc30, (d + time '09:10') at time zone tz, 'Bob', '1155550000');
+    perform public.book_appointment(svc30, (d + time '09:10') at time zone tz, 'Bob', '1155550000', 'test@example.com');
     raise exception 'FAIL 4c: off-grid start accepted';
   exception when raise_exception then
     get stacked diagnostics msg = message_text;
@@ -92,7 +92,7 @@ begin
   end;
   begin
     set local role anon;
-    perform public.book_appointment(svc60, (d + time '11:30') at time zone tz, 'Bob', '1155550000');
+    perform public.book_appointment(svc60, (d + time '11:30') at time zone tz, 'Bob', '1155550000', 'test@example.com');
     raise exception 'FAIL 4d: booking past closing accepted';
   exception when raise_exception then
     get stacked diagnostics msg = message_text;
@@ -100,7 +100,7 @@ begin
   end;
   begin
     set local role anon;
-    perform public.book_appointment(svc30, (d + 1 + time '09:00') at time zone tz, 'Bob', '1155550000');
+    perform public.book_appointment(svc30, (d + 1 + time '09:00') at time zone tz, 'Bob', '1155550000', 'test@example.com');
     raise exception 'FAIL 4e: closed day accepted';
   exception when raise_exception then
     get stacked diagnostics msg = message_text;
@@ -108,7 +108,7 @@ begin
   end;
   begin
     set local role anon;
-    perform public.book_appointment(svc30, (today + 31 + time '09:00') at time zone tz, 'Bob', '1155550000');
+    perform public.book_appointment(svc30, (today + 31 + time '09:00') at time zone tz, 'Bob', '1155550000', 'test@example.com');
     raise exception 'FAIL 4f: date beyond 30 days accepted';
   exception when raise_exception then
     get stacked diagnostics msg = message_text;
@@ -117,7 +117,7 @@ begin
   -- 4g. Past start.
   begin
     set local role anon;
-    perform public.book_appointment(svc30, (today - 1 + time '09:00') at time zone tz, 'Bob', '1155550000');
+    perform public.book_appointment(svc30, (today - 1 + time '09:00') at time zone tz, 'Bob', '1155550000', 'test@example.com');
     raise exception 'FAIL 4g: past start accepted';
   exception when raise_exception then
     get stacked diagnostics msg = message_text;
@@ -126,7 +126,7 @@ begin
   -- 4h. Inactive and unknown service.
   begin
     set local role anon;
-    perform public.book_appointment(svc_off, (d + time '09:00') at time zone tz, 'Bob', '1155550000');
+    perform public.book_appointment(svc_off, (d + time '09:00') at time zone tz, 'Bob', '1155550000', 'test@example.com');
     raise exception 'FAIL 4h: inactive service accepted';
   exception when raise_exception then
     get stacked diagnostics msg = message_text;
@@ -134,7 +134,7 @@ begin
   end;
   begin
     set local role anon;
-    perform public.book_appointment(-1, (d + time '09:00') at time zone tz, 'Bob', '1155550000');
+    perform public.book_appointment(-1, (d + time '09:00') at time zone tz, 'Bob', '1155550000', 'test@example.com');
     raise exception 'FAIL 4i: unknown service accepted';
   exception when raise_exception then
     get stacked diagnostics msg = message_text;
@@ -143,7 +143,7 @@ begin
   -- 4j-4n. Invalid customer data or missing arguments.
   begin
     set local role anon;
-    perform public.book_appointment(svc30, (d + time '09:00') at time zone tz, '   ', '1155550000');
+    perform public.book_appointment(svc30, (d + time '09:00') at time zone tz, '   ', '1155550000', 'test@example.com');
     raise exception 'FAIL 4j: blank name accepted';
   exception when raise_exception then
     get stacked diagnostics msg = message_text;
@@ -151,7 +151,7 @@ begin
   end;
   begin
     set local role anon;
-    perform public.book_appointment(svc30, (d + time '09:00') at time zone tz, repeat('x', 101), '1155550000');
+    perform public.book_appointment(svc30, (d + time '09:00') at time zone tz, repeat('x', 101), '1155550000', 'test@example.com');
     raise exception 'FAIL 4k: 101-character name accepted';
   exception when raise_exception then
     get stacked diagnostics msg = message_text;
@@ -159,7 +159,7 @@ begin
   end;
   begin
     set local role anon;
-    perform public.book_appointment(svc30, (d + time '09:00') at time zone tz, 'Bob', 'call me');
+    perform public.book_appointment(svc30, (d + time '09:00') at time zone tz, 'Bob', 'call me', 'test@example.com');
     raise exception 'FAIL 4l: phone with letters accepted';
   exception when raise_exception then
     get stacked diagnostics msg = message_text;
@@ -167,7 +167,7 @@ begin
   end;
   begin
     set local role anon;
-    perform public.book_appointment(svc30, (d + time '09:00') at time zone tz, 'Bob', '1234567');
+    perform public.book_appointment(svc30, (d + time '09:00') at time zone tz, 'Bob', '1234567', 'test@example.com');
     raise exception 'FAIL 4m: 7-digit phone accepted';
   exception when raise_exception then
     get stacked diagnostics msg = message_text;
@@ -175,7 +175,7 @@ begin
   end;
   begin
     set local role anon;
-    perform public.book_appointment(svc30, null, 'Bob', '1155550000');
+    perform public.book_appointment(svc30, null, 'Bob', '1155550000', 'test@example.com');
     raise exception 'FAIL 4n: null start accepted';
   exception when raise_exception then
     get stacked diagnostics msg = message_text;
@@ -185,8 +185,8 @@ begin
   -- 5. Touching an existing booking is fine (half-open ranges); 09:15 is bookable with step 15.
   update public.settings set slot_step_minutes = 15;
   set local role anon;
-  perform public.book_appointment(svc30, (d + time '11:00') at time zone tz, 'Carla', '1155550001');
-  perform public.book_appointment(svc30, (d + time '09:15') at time zone tz, 'Dario', '1155550002');
+  perform public.book_appointment(svc30, (d + time '11:00') at time zone tz, 'Carla', '1155550001', 'test@example.com');
+  perform public.book_appointment(svc30, (d + time '09:15') at time zone tz, 'Dario', '1155550002', 'test@example.com');
   reset role;
   update public.settings set slot_step_minutes = 30;
 
