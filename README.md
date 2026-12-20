@@ -2,6 +2,8 @@
 
 Lab: appointment booking where customers book themselves from a public page and the owner manages agenda, services and hours. Angular + Supabase. Not a commercial product.
 
+**Stage 1 (v1)** is tagged as [`v1.0.0`](https://github.com/ovmanu/turnera-pro/releases/tag/v1.0.0); the live demo below follows stage 2 (see the backlog), so it will differ from the v1 tag.
+
 **Live demo:** https://ovmanu.github.io/turnera-pro/ (portfolio demo with fictitious data; please do not enter real names or phone numbers). The owner panel is at `/#/login`; it needs the owner account, which is not public.
 
 Stack: Angular 22 (standalone, zoneless, signals) on GitHub Pages; Supabase (PostgreSQL with RLS and SQL functions, Auth) as the only backend. Business rules live in the database. Cost: 0 (free plans).
