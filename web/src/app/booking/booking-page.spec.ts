@@ -171,7 +171,8 @@ describe('BookingPage', () => {
     expect(page.service()).toBeNull();
     expect(page.slot()).toBeNull();
     expect(el.querySelector('form')).toBeNull();
-    expect(api.listServices).toHaveBeenCalledTimes(2);
+    // initial load, the B14 pre-booking check, and the reload after INVALID_SERVICE
+    expect(api.listServices).toHaveBeenCalledTimes(3);
   });
 
   it('ignores selection changes while a booking is in flight', async () => {
@@ -246,6 +247,50 @@ describe('BookingPage', () => {
     page.customerName.set('  ');
     page.customerPhone.set('1155551234');
     expect(page.canSubmit()).toBe(false);
+  });
+
+  describe('service changed while choosing (B14)', () => {
+    it('asks to choose again when the price or duration changed, and does not book', async () => {
+      const { fixture, page, el } = await create();
+      await chooseSlotAndFill(fixture, page);
+      api.listServices.mockResolvedValue([{ ...haircut, price: 9500 }, color]);
+      await page.submit();
+      await fixture.whenStable();
+      expect(api.book).not.toHaveBeenCalled();
+      expect(page.service()).toBeNull();
+      expect(page.slot()).toBeNull();
+      expect(page.services()[0].price).toBe(9500);
+      expect(el.querySelector('[role="alert"]')?.textContent).toContain('cambió');
+      expect(page.customerName()).toBe('Ana');
+      expect(page.submitting()).toBe(false);
+    });
+
+    it('books normally when the service is unchanged', async () => {
+      const { fixture, page } = await create();
+      await chooseSlotAndFill(fixture, page);
+      await page.submit();
+      expect(api.book).toHaveBeenCalledWith(1, slotA, 'Ana', '1155551234');
+      expect(page.confirmation()).not.toBeNull();
+    });
+
+    it('still books when the catalog refresh fails (the database has the last word)', async () => {
+      const { fixture, page } = await create();
+      await chooseSlotAndFill(fixture, page);
+      api.listServices.mockRejectedValue(new BookingError('UNKNOWN'));
+      await page.submit();
+      expect(api.book).toHaveBeenCalled();
+    });
+
+    it('lets the database reject a service that disappeared', async () => {
+      const { fixture, page } = await create();
+      await chooseSlotAndFill(fixture, page);
+      api.listServices.mockResolvedValue([color]);
+      api.book.mockRejectedValue(new BookingError('INVALID_SERVICE'));
+      await page.submit();
+      await fixture.whenStable();
+      expect(page.service()).toBeNull();
+      expect(page.message()).toContain('ya no está disponible');
+    });
   });
 
   it('has no owner links on the public page', async () => {
