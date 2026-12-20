@@ -25,7 +25,14 @@
         <a routerLink="/admin/ajustes" routerLinkActive="active" (click)="closeMenu()">Ajustes</a>
         <button type="button" (click)="signOut()">Salir</button>
       } @else {
-        <a class="cta" routerLink="/" (click)="closeMenu()">Reservar turno</a>
+        <a
+          routerLink="/"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          (click)="closeMenu()"
+          >Inicio</a
+        >
+        <a class="cta" routerLink="/reservar" (click)="closeMenu()">Reservar turno</a>
         <a routerLink="/login" (click)="closeMenu()">Acceso del dueño</a>
       }
     </nav>

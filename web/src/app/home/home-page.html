@@ -1,0 +1,56 @@
+<p class="demo-notice" role="note">
+  Demo de portfolio: no es un negocio real. Usá datos ficticios.
+</p>
+
+<section class="hero">
+  <h1>{{ brand.name }}</h1>
+  <p class="lead">{{ brand.tagline }}</p>
+  <p>Elegí tu servicio, el día y un horario libre. Sin llamadas ni esperas.</p>
+  <a class="button" routerLink="/reservar">Reservar turno</a>
+</section>
+
+<section id="servicios">
+  <h2>Nuestros servicios</h2>
+  @switch (state()) {
+    @case ('loading') {
+      <p class="muted">Cargando servicios…</p>
+    }
+    @case ('error') {
+      <p class="error" role="alert">No pudimos cargar los servicios.</p>
+      <button type="button" (click)="load()">Reintentar</button>
+    }
+    @default {
+      @if (services().length === 0) {
+        <p class="muted">Todavía no hay servicios disponibles.</p>
+      } @else {
+        <ul class="grid">
+          @for (s of services(); track s.id) {
+            <li class="card">
+              <h3>{{ s.name }}</h3>
+              <span class="muted">{{ s.duration_minutes }} min · {{ formatPrice(s.price) }}</span>
+              <a routerLink="/reservar">Reservar</a>
+            </li>
+          }
+        </ul>
+      }
+    }
+  }
+</section>
+
+<section>
+  <h2>Cómo reservar</h2>
+  <ol class="steps">
+    <li><strong>Elegí el servicio.</strong> Mirá duración y precio.</li>
+    <li><strong>Elegí día y horario.</strong> Solo ves horarios libres, hasta 30 días adelante.</li>
+    <li><strong>Dejá tus datos.</strong> La confirmación aparece en pantalla.</li>
+  </ol>
+</section>
+
+<section>
+  <h2>Horarios</h2>
+  <ul class="plain">
+    @for (line of brand.hours; track line) {
+      <li>{{ line }}</li>
+    }
+  </ul>
+</section>
