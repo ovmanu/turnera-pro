@@ -402,6 +402,30 @@ describe('BookingPage', () => {
     });
   });
 
+  describe('R4', () => {
+    it('does not send a booking if the page was left while the catalog was re-read', async () => {
+      const { fixture, page } = await create();
+      await chooseSlotAndFill(fixture, page);
+      const reread = deferred<Service[]>();
+      api.listServices.mockReturnValueOnce(reread.promise);
+      const submitting = page.submit();
+      fixture.destroy();
+      reread.resolve([haircut, color]);
+      await submitting;
+      expect(api.book).not.toHaveBeenCalled();
+    });
+
+    it('moves keyboard focus to the confirmation heading', async () => {
+      const { fixture, page, el } = await create();
+      document.body.appendChild(el);
+      await chooseSlotAndFill(fixture, page);
+      await page.submit();
+      await fixture.whenStable();
+      expect(document.activeElement).toBe(el.querySelector('.confirmation h2'));
+      el.remove();
+    });
+  });
+
   describe('B20 stepper, summary and draft', () => {
     it('advances the stepper and fills the summary panel as the customer chooses', async () => {
       const { fixture, page, el } = await create();

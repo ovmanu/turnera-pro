@@ -11,7 +11,7 @@
 
 @if (confirmation(); as c) {
   <section class="card confirmation" aria-live="polite">
-    <h2>¡Turno reservado!</h2>
+    <h2 #confirmTitle tabindex="-1">¡Turno reservado!</h2>
     <p>
       <strong>{{ c.service_name }}</strong><br />
       {{ formatLongDate(c.starts_at) }}, de {{ formatTime(c.starts_at) }} a

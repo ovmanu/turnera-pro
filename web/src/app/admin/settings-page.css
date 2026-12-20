@@ -64,6 +64,7 @@ h4 {
 
 .badge {
   background: var(--color-border);
+  color: var(--color-text);
   border-radius: 0.5rem;
   padding: 0.1rem 0.5rem;
   font-size: 0.8rem;
@@ -139,4 +140,10 @@ button.danger {
   background: var(--color-danger);
   border-color: var(--color-danger);
   color: var(--color-primary-contrast);
+}
+
+.top a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
 }

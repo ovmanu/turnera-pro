@@ -59,4 +59,47 @@ describe('BusinessHoursService', () => {
     await service.load(true);
     expect(service.state()).toBe('ready');
   });
+
+  it('ends in error when the call rejects, and recovers on retry', async () => {
+    const rpc = vi.fn().mockRejectedValue(new Error('network'));
+    TestBed.configureTestingModule({ providers: [{ provide: SUPABASE, useValue: { rpc } }] });
+    const service = TestBed.inject(BusinessHoursService);
+    await service.load();
+    expect(service.state()).toBe('error');
+    rpc.mockResolvedValue({ data: [row(1)], error: null });
+    await service.load(true);
+    expect(service.state()).toBe('ready');
+  });
+
+  it('shares one request between concurrent callers and ignores a superseded answer', async () => {
+    let resolveFirst!: (v: unknown) => void;
+    const rpc = vi
+      .fn()
+      .mockReturnValueOnce(new Promise((r) => (resolveFirst = r)))
+      .mockResolvedValue({ data: [row(2)], error: null });
+    TestBed.configureTestingModule({ providers: [{ provide: SUPABASE, useValue: { rpc } }] });
+    const service = TestBed.inject(BusinessHoursService);
+    const a = service.load();
+    const b = service.load();
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(a).toBe(b);
+    await service.load(true); // newer request answers first
+    resolveFirst({ data: [row(1)], error: null }); // the old answer must not win
+    await a;
+    expect(service.lines()).toContain('Martes · 09:00–18:00');
+    expect(service.lines()).not.toContain('Lunes · 09:00–18:00');
+  });
+
+  it('exposes the hours of today for the top bar', async () => {
+    const all = [0, 1, 2, 3, 4, 5, 6].map((d) => row(d, '10:00:00', '12:00:00'));
+    const { service } = setup({ data: all, error: null });
+    await service.load();
+    expect(service.today()).toBe('10:00–12:00');
+    const { service: closed } = (() => {
+      TestBed.resetTestingModule();
+      return setup({ data: [], error: null });
+    })();
+    await closed.load();
+    expect(closed.today()).toBe('cerrado');
+  });
 });

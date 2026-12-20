@@ -40,3 +40,24 @@ a {
   outline: 3px solid var(--color-primary);
   outline-offset: 2px;
 }
+
+/* R4: long names, emails and links wrap instead of widening the page (375 px). */
+h1,
+h2,
+h3,
+p,
+li,
+dd,
+span,
+strong,
+a,
+button,
+label {
+  overflow-wrap: anywhere;
+}
+
+.card,
+.option,
+.contact {
+  min-width: 0;
+}

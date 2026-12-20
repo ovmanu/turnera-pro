@@ -72,18 +72,39 @@ begin
     json_build_object('sub', owner_id, 'role', 'authenticated')::text, true);
   set local role authenticated;
   select count(*) into n from public.appointments where customer_email = 'ana.prueba@example.com';
+  if n <> 1 then raise exception 'FAIL 5b: owner sees % rows with the email, expected 1', n; end if;
   -- the owner can book too, with an email
   perform public.book_appointment(svc, (d + time '11:00') at time zone tz, 'Phone', '1155550004', 'tel@example.com');
+  perform public.book_appointment(svc, (d + time '11:30') at time zone tz, 'Phone2', '1155550005');
+  -- R4: the owner reads the exact value of the fixture row (by start time, not only by email).
+  select customer_email into em from public.appointments
+  where service_id = svc and starts_at = (d + time '11:00') at time zone tz;
+  if em is distinct from 'tel@example.com' then raise exception 'FAIL 5c: owner read email %', em; end if;
+  select count(*) into n from public.appointments
+  where service_id = svc and starts_at = (d + time '11:30') at time zone tz and customer_email is null;
+  if n <> 1 then raise exception 'FAIL 5d: owner booking without email not stored as NULL'; end if;
+  -- R4: no API role can edit the column directly (UPDATE is revoked for authenticated).
+  begin
+    update public.appointments set customer_email = 'x@example.com' where service_id = svc;
+    raise exception 'FAIL 5e: owner updated customer_email directly';
+  exception when insufficient_privilege then null;
+  end;
   reset role;
-  if n <> 1 then raise exception 'FAIL 5b: owner sees % rows with the email, expected 1', n; end if;
 
   -- 6. An authenticated non-owner sees no appointments, so no emails.
   perform set_config('request.jwt.claims',
     json_build_object('sub', '00000000-0000-4000-8000-000000000002', 'role', 'authenticated')::text, true);
   set local role authenticated;
   select count(*) into n from public.appointments;
-  reset role;
   if n <> 0 then raise exception 'FAIL 6: non-owner sees % appointments', n; end if;
+  select count(*) into n from public.appointments where service_id = svc and customer_email is not null;
+  if n <> 0 then raise exception 'FAIL 6b: non-owner filtered by the fixture and saw % rows', n; end if;
+  begin
+    update public.appointments set customer_email = 'x@example.com' where service_id = svc;
+    raise exception 'FAIL 6c: non-owner updated customer_email';
+  exception when insufficient_privilege then null;
+  end;
+  reset role;
 
   -- 7. Only the five-argument function exists, and anon may execute it.
   select count(*) into n from pg_proc p join pg_namespace s on s.oid = p.pronamespace

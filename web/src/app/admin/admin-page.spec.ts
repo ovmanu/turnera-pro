@@ -53,7 +53,8 @@ describe('AdminPage', () => {
     expect(api.listDay).toHaveBeenCalledWith(page.date());
     expect(el.textContent).toContain('Ana');
     expect(el.textContent).toContain('Corte');
-    expect(el.querySelector('a[href="mailto:ana@example.com"]')).not.toBeNull();
+    expect(el.querySelector('.contact')?.textContent).toContain('ana@example.com');
+    expect(el.querySelector('a[href^="mailto:"]')).toBeNull();
   });
 
   it('does not repeat the owner menu links or sign-out (they live in the header, B21)', async () => {

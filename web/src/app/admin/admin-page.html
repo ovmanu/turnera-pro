@@ -46,7 +46,7 @@
                 {{ item.customer_name }} ·
                 <a [href]="'tel:' + item.customer_phone">{{ item.customer_phone }}</a>
                 @if (item.customer_email) {
-                  · <a [href]="'mailto:' + item.customer_email">{{ item.customer_email }}</a>
+                  · <span class="contact">{{ item.customer_email }}</span>
                 }
               </div>
               @if (confirming() === item.id) {

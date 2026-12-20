@@ -107,6 +107,7 @@ button.danger {
 
 .badge {
   background: var(--color-border);
+  color: var(--color-text);
   border-radius: 0.5rem;
   padding: 0.1rem 0.5rem;
   font-size: 0.8rem;
@@ -117,4 +118,12 @@ button.danger {
   flex-wrap: wrap;
   gap: 0.5rem;
   align-items: center;
+}
+
+.day button {
+  min-width: var(--touch-target);
+}
+
+.contact {
+  overflow-wrap: anywhere;
 }

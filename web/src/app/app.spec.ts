@@ -12,6 +12,7 @@ import { BRAND, pageTitle } from './core/brand';
 const fakeHours = {
   state: signal<'loading' | 'ready' | 'error'>('ready'),
   lines: signal(['Lunes a viernes · 09:00–18:00', 'Sábados y domingos · cerrado']),
+  today: signal<string | null>('09:00–18:00'),
   load: vi.fn(),
 };
 
@@ -54,6 +55,13 @@ describe('App shell', () => {
     for (const label of ['Agenda', 'Reservar por teléfono', 'Ajustes', 'Salir']) {
       expect(nav.textContent).toContain(label);
     }
+    const href = (text: string) =>
+      Array.from(nav.querySelectorAll('a'))
+        .find((a) => a.textContent?.trim() === text)
+        ?.getAttribute('href');
+    expect(href('Agenda')).toBe('/admin');
+    expect(href('Reservar por teléfono')).toBe('/admin/reservar');
+    expect(href('Ajustes')).toBe('/admin/ajustes');
     const out = Array.from(nav.querySelectorAll('button')).find((b) => b.textContent === 'Salir')!;
     out.click();
     expect(auth.signOut).toHaveBeenCalled();
@@ -74,7 +82,7 @@ describe('App shell', () => {
     const { fixture, el } = setup({ kind: 'signed-out' });
     await fixture.whenStable();
     const info = () => el.querySelector('.info')!.textContent!;
-    expect(info()).toContain(fakeHours.lines()[0]);
+    expect(info()).toContain('Hoy: 09:00–18:00');
     TestBed.inject(BookingDraftService).set({
       serviceName: 'Masaje relajante',
       date: '2026-12-22',

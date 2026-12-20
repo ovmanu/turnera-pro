@@ -8,6 +8,8 @@ import {
   input,
   OnInit,
   signal,
+  viewChild,
+  ElementRef,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
@@ -83,6 +85,8 @@ export class BookingPage implements OnInit {
       !this.submitting(),
   );
 
+  private readonly confirmTitle = viewChild<ElementRef<HTMLElement>>('confirmTitle');
+
   readonly stepLabels = ['Servicio', 'Día y horario', 'Tus datos'];
   /** Current step for the stepper: 1 service, 2 day and slot, 3 customer data. */
   readonly step = computed(() => (!this.service() ? 1 : !this.slot() ? 2 : 3));
@@ -102,8 +106,16 @@ export class BookingPage implements OnInit {
           : null,
       );
     });
-    inject(DestroyRef).onDestroy(() => this.drafts.set(null));
+    // R4: after confirming, keyboard focus moves to the confirmation heading (not to <body>).
+    effect(() => this.confirmTitle()?.nativeElement.focus());
+    inject(DestroyRef).onDestroy(() => {
+      this.destroyed = true;
+      this.drafts.set(null);
+    });
   }
+
+  // R4: set when the page is left, so a booking that has not started yet is never sent.
+  private destroyed = false;
 
   // Guards against answers arriving out of order when the user changes service or date fast.
   private slotsRequest = 0;
@@ -178,7 +190,9 @@ export class BookingPage implements OnInit {
     this.submitting.set(true);
     this.message.set(null);
     try {
-      if (await this.serviceChanged(service)) {
+      const changed = await this.serviceChanged(service);
+      if (this.destroyed) return;
+      if (changed) {
         this.message.set(errorMessages['SERVICE_CHANGED']);
         this.service.set(null);
         this.slot.set(null);

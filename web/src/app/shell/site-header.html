@@ -42,8 +42,8 @@
       <strong>Tu turno:</strong> {{ s }}
     } @else {
       {{ brand.tagline }}
-      @if (hours.lines()[0]; as first) {
-        · {{ first }}
+      @if (hours.today(); as today) {
+        · Hoy: {{ today }}
       }
     }
   </p>
