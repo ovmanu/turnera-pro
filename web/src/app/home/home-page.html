@@ -48,9 +48,20 @@
 
 <section>
   <h2>Horarios</h2>
-  <ul class="plain">
-    @for (line of brand.hours; track line) {
-      <li>{{ line }}</li>
+  @switch (hours.state()) {
+    @case ('loading') {
+      <p class="muted">Cargando horarios…</p>
     }
-  </ul>
+    @case ('error') {
+      <p class="error" role="alert">No pudimos cargar los horarios.</p>
+      <button type="button" (click)="hours.load(true)">Reintentar</button>
+    }
+    @default {
+      <ul class="plain">
+        @for (line of hours.lines(); track line) {
+          <li>{{ line }}</li>
+        }
+      </ul>
+    }
+  }
 </section>

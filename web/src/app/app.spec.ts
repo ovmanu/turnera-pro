@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { BusinessHoursService } from './core/business-hours';
 import { provideRouter } from '@angular/router';
 import { vi } from 'vitest';
 import { routes } from './app.routes';
@@ -8,11 +9,21 @@ import { AuthService, AuthState } from './core/auth';
 import { BookingDraftService } from './core/booking-draft';
 import { BRAND, pageTitle } from './core/brand';
 
+const fakeHours = {
+  state: signal<'loading' | 'ready' | 'error'>('ready'),
+  lines: signal(['Lunes a viernes · 09:00–18:00', 'Sábados y domingos · cerrado']),
+  load: vi.fn(),
+};
+
 function setup(state: AuthState) {
   const auth = { state: signal<AuthState>(state), signOut: vi.fn() };
   TestBed.configureTestingModule({
     imports: [App],
-    providers: [provideRouter([]), { provide: AuthService, useValue: auth }],
+    providers: [
+      provideRouter([]),
+      { provide: AuthService, useValue: auth },
+      { provide: BusinessHoursService, useValue: fakeHours },
+    ],
   });
   const fixture = TestBed.createComponent(App);
   return { fixture, el: fixture.nativeElement as HTMLElement, auth };
@@ -63,7 +74,7 @@ describe('App shell', () => {
     const { fixture, el } = setup({ kind: 'signed-out' });
     await fixture.whenStable();
     const info = () => el.querySelector('.info')!.textContent!;
-    expect(info()).toContain(BRAND.hours[0]);
+    expect(info()).toContain(fakeHours.lines()[0]);
     TestBed.inject(BookingDraftService).set({
       serviceName: 'Masaje relajante',
       date: '2026-12-22',
@@ -88,7 +99,7 @@ describe('brand', () => {
 
   it('has the required brand keys', () => {
     expect(BRAND.name.length).toBeGreaterThan(0);
-    expect(BRAND.hours.length).toBeGreaterThan(0);
+    expect('hours' in BRAND).toBe(false);
     expect(BRAND.colors.primary).toMatch(/^#[0-9A-Fa-f]{6}$/);
   });
 });

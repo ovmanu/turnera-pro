@@ -1,8 +1,9 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { vi } from 'vitest';
 import { BookingApi, Service } from '../booking/booking-api';
-import { BRAND } from '../core/brand';
+import { BusinessHoursService } from '../core/business-hours';
 import { HomePage } from './home-page';
 
 const services: Service[] = [
@@ -10,10 +11,20 @@ const services: Service[] = [
   { id: 2, name: 'Hidratación facial', duration_minutes: 45, price: 12000 },
 ];
 
+const fakeHours = {
+  state: signal<'loading' | 'ready' | 'error'>('ready'),
+  lines: signal(['Lunes a viernes · 09:00–18:00']),
+  load: vi.fn(),
+};
+
 async function render(listServices: () => Promise<Service[]>) {
   TestBed.configureTestingModule({
     imports: [HomePage],
-    providers: [provideRouter([]), { provide: BookingApi, useValue: { listServices } }],
+    providers: [
+      provideRouter([]),
+      { provide: BookingApi, useValue: { listServices } },
+      { provide: BusinessHoursService, useValue: fakeHours },
+    ],
   });
   const fixture = TestBed.createComponent(HomePage);
   await fixture.whenStable();
@@ -24,7 +35,7 @@ describe('HomePage', () => {
   it('lists the catalog and links every call to action to /reservar', async () => {
     const { el } = await render(() => Promise.resolve(services));
     expect(el.textContent).toContain('Masaje relajante');
-    expect(el.textContent).toContain(BRAND.hours[0]);
+    expect(el.textContent).toContain('Lunes a viernes · 09:00–18:00');
     const links = Array.from(el.querySelectorAll('a'));
     expect(links.length).toBe(3);
     for (const a of links) expect(a.getAttribute('href')).toBe('/reservar');

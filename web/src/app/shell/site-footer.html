@@ -7,8 +7,21 @@
     <section>
       <h2>Horarios</h2>
       <ul>
-        @for (line of brand.hours; track line) {
-          <li>{{ line }}</li>
+        @switch (hours.state()) {
+          @case ('loading') {
+            <li>Cargando…</li>
+          }
+          @case ('error') {
+            <li>
+              No pudimos cargar los horarios.
+              <button type="button" (click)="hours.load(true)">Reintentar</button>
+            </li>
+          }
+          @default {
+            @for (line of hours.lines(); track line) {
+              <li>{{ line }}</li>
+            }
+          }
         }
       </ul>
     </section>

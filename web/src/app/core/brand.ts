@@ -6,7 +6,6 @@ export interface Brand {
   phone: string;
   address: string;
   email: string;
-  hours: string[];
   colors: { primary: string; primaryDark: string; background: string };
 }
 

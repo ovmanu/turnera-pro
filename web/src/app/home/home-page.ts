@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@ang
 import { RouterLink } from '@angular/router';
 import { BookingApi, Service } from '../booking/booking-api';
 import { BRAND } from '../core/brand';
+import { BusinessHoursService } from '../core/business-hours';
 import { formatPrice } from '../core/business-time';
 
 type LoadState = 'loading' | 'ready' | 'error';
@@ -18,12 +19,14 @@ export class HomePage implements OnInit {
   private readonly api = inject(BookingApi);
 
   protected readonly brand = BRAND;
+  protected readonly hours = inject(BusinessHoursService);
   protected readonly services = signal<Service[]>([]);
   protected readonly state = signal<LoadState>('loading');
   protected readonly formatPrice = formatPrice;
 
   ngOnInit(): void {
     void this.load();
+    void this.hours.load();
   }
 
   protected async load(): Promise<void> {

@@ -41,7 +41,10 @@
     @if (summary(); as s) {
       <strong>Tu turno:</strong> {{ s }}
     } @else {
-      {{ brand.tagline }} · {{ brand.hours[0] }}
+      {{ brand.tagline }}
+      @if (hours.lines()[0]; as first) {
+        · {{ first }}
+      }
     }
   </p>
 </header>
