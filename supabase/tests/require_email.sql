@@ -1,5 +1,4 @@
--- B26 tests (PENDING with the migration): email required unless the caller is the owner.
--- Run with scripts/test-db.ps1 once moved to supabase/tests (see the migration header).
+-- B26 tests: email required unless the caller is the owner. Run with scripts/test-db.ps1.
 do $$
 declare
   tz constant text := 'America/Argentina/Buenos_Aires';
