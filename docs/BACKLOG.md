@@ -10,7 +10,7 @@ Estimate (revised 2026-12-19 after the external R1 review): ~3 h used + 8–11.7
 
 ## Now (current increment)
 
-Empty: the next increment is B7 (top of Next).
+Empty: B1–B10 and L1 are done; the next increment is R3 (top of Next).
 
 ## Next (approved, ordered)
 
@@ -28,7 +28,7 @@ Booking grid (decided 2026-12-19): business time zone America/Argentina/Buenos_A
 - [ ] B11 CI and deploy (~0.75–1.25h) — acceptance: GitHub Actions on push/PR runs build, tests, lint, Prettier, gitleaks and `npm audit` (a missing required check fails); push to `main` publishes to GitHub Pages; hash routing (or verified reload of deep links) and correct base href; Supabase URL and publishable key from configuration, no secret keys anywhere; smoke test on the deployed URL: book, see it in the agenda, cancel it; `/health` exception documented in `DECISIONS.md` (no own API; checked by loading the SPA plus one harmless public RPC). R2: CI fails when a required check cannot run (build, tests, lint, Prettier, audit, gitleaks); .NET SKIP stays; the deployed smoke test also covers the booking confirmation on a phone width.
 - [ ] B12 Close the lab (~0.25–0.5h) — acceptance: README with live URL, how to run and how to deploy; `STATUS.md` with real hours vs. estimate, costs (expected 0), limitations (fake bookings possible, see `PRODUCT.md`) and retrospective; reusable learnings proposed to `SoftwareFactory` (e.g. `verify.ps1` fix, SQL test pattern). R2 minor items to fold in or list as limitations: midnight rollover of the date limits (M2), trim difference JS vs PostgreSQL (M3), anchor the gitleaks publishable-key regex (M7); note that `test-concurrency.ps1` must not run against an active demo without a disposable setup (I6).
 - [ ] B13 (optional) Owner manual booking screen (~0.5–1h) — acceptance: from `/admin`, the signed-in owner books a phone appointment (service, date, free slot, customer name and phone) reusing `get_available_slots` and `book_appointment`; same validations and `{ code }` errors as the public page; only after B12, if time allows. Until then the owner books phone appointments from the public page while signed in.
-- [ ] B14 (optional) Reconfirm service changes (~0.25–0.5h) — acceptance: if the owner changes a service price or duration after the customer chose it, the booking page detects it, refreshes the catalog and asks for a new selection (R2 I3). Default until then: the booking is accepted with the values in the database and the confirmation shows them. Only after B10, if time allows.
+- [ ] B14 (optional) Reconfirm service changes (~0.25–0.5h) — acceptance: if the owner changes a service price or duration after the customer chose it, the booking page detects it, refreshes the catalog and asks for a new selection (R2 I3). Default until then: the booking is accepted with the values in the database (the confirmation shows service and time, not the price). Only after B10, if time allows.
 
 ## Proposed (not approved)
 

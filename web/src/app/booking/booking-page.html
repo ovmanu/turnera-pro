@@ -98,11 +98,12 @@
   @if (service() && slot()) {
     <form class="card" (submit)="$event.preventDefault(); submit()">
       <h2>3. Tus datos</h2>
+      <p class="muted">Es una demo: usá datos ficticios, no ingreses teléfonos reales.</p>
       <label class="field">
         <span>Nombre</span>
         <input
           name="name"
-          autocomplete="name"
+          autocomplete="off"
           maxlength="100"
           required
           [value]="customerName()"
@@ -115,7 +116,7 @@
         <input
           name="phone"
           type="tel"
-          autocomplete="tel"
+          autocomplete="off"
           placeholder="11 5555-1234"
           required
           [value]="customerPhone()"
