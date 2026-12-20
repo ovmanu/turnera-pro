@@ -6,7 +6,7 @@
 }
 
 .card {
-  border: 1px solid #ddd;
+  border: 1px solid var(--color-border);
   border-radius: 0.75rem;
   padding: 1rem;
   margin: 1rem 0;
@@ -42,18 +42,18 @@ h2 {
 }
 
 .muted {
-  color: #666;
+  color: var(--color-muted);
 }
 
 .error {
-  color: #b00020;
+  color: var(--color-danger);
 }
 
 input[type='date'] {
   font: inherit;
   padding: 0.6rem;
   min-height: 2.75rem;
-  border: 1px solid #bbb;
+  border: 1px solid var(--color-border-strong);
   border-radius: 0.5rem;
   flex: 1;
   min-width: 0;
@@ -62,9 +62,9 @@ input[type='date'] {
 button {
   font: inherit;
   cursor: pointer;
-  border: 1px solid #bbb;
+  border: 1px solid var(--color-border-strong);
   border-radius: 0.5rem;
-  background: #fff;
+  background: var(--color-surface);
   padding: 0.6rem 0.9rem;
   min-height: 2.75rem;
 }
@@ -75,9 +75,9 @@ button:disabled {
 }
 
 button.danger {
-  background: #b00020;
-  border-color: #b00020;
-  color: #fff;
+  background: var(--color-danger);
+  border-color: var(--color-danger);
+  color: var(--color-surface);
 }
 
 .list {
@@ -92,12 +92,12 @@ button.danger {
   justify-content: space-between;
   gap: 0.5rem;
   align-items: center;
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--color-border);
   padding: 0.75rem 0;
 }
 
 .item.cancelled {
-  color: #777;
+  color: var(--color-muted);
 }
 
 .item.cancelled strong {
@@ -105,7 +105,7 @@ button.danger {
 }
 
 .badge {
-  background: #eee;
+  background: var(--color-border);
   border-radius: 0.5rem;
   padding: 0.1rem 0.5rem;
   font-size: 0.8rem;
