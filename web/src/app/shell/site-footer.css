@@ -29,8 +29,9 @@ ul {
 
 a {
   color: var(--color-primary-contrast);
-  display: inline-block;
-  padding: 0.5rem 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
 }
 
 .legal {

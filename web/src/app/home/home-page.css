@@ -68,7 +68,9 @@ button {
 
 .card a {
   margin-top: auto;
-  padding: 0.75rem 0 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
   font-weight: 600;
 }
 
