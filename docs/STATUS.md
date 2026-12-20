@@ -62,6 +62,7 @@ Bug found: reloading or opening `/#/admin/ajustes` or `/#/admin/reservar` direct
 | 2026-12-20 | ~0.5 | B12: README, limitations, retrospective (approximate) |
 | 2026-12-20 | ~0.5 | B13: owner phone-booking screen, SoftwareFactory proposals (approximate) |
 | 2026-12-20 | ~0.25 | B14: reconfirm service changes, backlog and issues cleanup (approximate) |
+| 2026-12-20 | ~0.5 | B20: booking page restyle (stepper, summary panel), BookingDraftService test (approximate) |
 
 Remaining mandatory estimate after R2 review: ~5–7.5 h (R2 review, owner-approved 2026-12-19; backlog items added to B8, B9, B11, B12 and optional B14).
 

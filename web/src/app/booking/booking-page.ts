@@ -80,6 +80,10 @@ export class BookingPage implements OnInit {
       !this.submitting(),
   );
 
+  readonly stepLabels = ['Servicio', 'Día y horario', 'Tus datos'];
+  /** Current step for the stepper: 1 service, 2 day and slot, 3 customer data. */
+  readonly step = computed(() => (!this.service() ? 1 : !this.slot() ? 2 : 3));
+
   readonly formatTime = formatTime;
   readonly formatLongDate = formatLongDate;
   readonly formatBusinessDate = formatBusinessDate;
