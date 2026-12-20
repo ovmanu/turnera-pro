@@ -1,0 +1,40 @@
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" routerLink="/" (click)="closeMenu()">{{ brand.name }}</a>
+    <button
+      type="button"
+      class="menu-button"
+      aria-controls="site-nav"
+      [attr.aria-expanded]="menuOpen()"
+      (click)="toggleMenu()"
+    >
+      {{ menuOpen() ? 'Cerrar' : 'Menú' }}
+    </button>
+    <nav id="site-nav" class="nav" [class.open]="menuOpen()" aria-label="Principal">
+      @if (isOwner()) {
+        <a
+          routerLink="/admin"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          (click)="closeMenu()"
+          >Agenda</a
+        >
+        <a routerLink="/admin/reservar" routerLinkActive="active" (click)="closeMenu()"
+          >Reservar por teléfono</a
+        >
+        <a routerLink="/admin/ajustes" routerLinkActive="active" (click)="closeMenu()">Ajustes</a>
+        <button type="button" (click)="signOut()">Salir</button>
+      } @else {
+        <a class="cta" routerLink="/" (click)="closeMenu()">Reservar turno</a>
+        <a routerLink="/login" (click)="closeMenu()">Acceso del dueño</a>
+      }
+    </nav>
+  </div>
+  <p class="info" role="status">
+    @if (summary(); as s) {
+      <strong>Tu turno:</strong> {{ s }}
+    } @else {
+      {{ brand.tagline }} · {{ brand.hours[0] }}
+    }
+  </p>
+</header>

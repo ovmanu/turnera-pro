@@ -1,26 +1,77 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { App } from './app';
-import { BRAND, pageTitle } from './core/brand';
+import { provideRouter } from '@angular/router';
+import { vi } from 'vitest';
 import { routes } from './app.routes';
+import { App } from './app';
+import { AuthService, AuthState } from './core/auth';
+import { BookingDraftService } from './core/booking-draft';
+import { BRAND, pageTitle } from './core/brand';
 
-describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [App],
-    }).compileComponents();
+function setup(state: AuthState) {
+  const auth = { state: signal<AuthState>(state), signOut: vi.fn() };
+  TestBed.configureTestingModule({
+    imports: [App],
+    providers: [provideRouter([]), { provide: AuthService, useValue: auth }],
   });
+  const fixture = TestBed.createComponent(App);
+  return { fixture, el: fixture.nativeElement as HTMLElement, auth };
+}
 
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
-
-  it('should render title', async () => {
-    const fixture = TestBed.createComponent(App);
+describe('App shell', () => {
+  it('renders the brand in the header and the footer', async () => {
+    const { fixture, el } = setup({ kind: 'signed-out' });
     await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toBe(BRAND.name);
+    expect(el.querySelector('.brand')?.textContent).toContain(BRAND.name);
+    expect(el.querySelector('footer')?.textContent).toContain(BRAND.address);
+    expect(el.querySelector('footer')?.textContent).toContain('datos ficticios');
+  });
+
+  it('shows the public links and no owner menu when signed out', async () => {
+    const { fixture, el } = setup({ kind: 'signed-out' });
+    await fixture.whenStable();
+    const nav = el.querySelector('nav')!.textContent!;
+    expect(nav).toContain('Reservar turno');
+    expect(nav).toContain('Acceso del dueño');
+    expect(nav).not.toContain('Ajustes');
+  });
+
+  it('shows the owner menu and signs out for an owner', async () => {
+    const { fixture, el, auth } = setup({ kind: 'owner', email: 'o@example.com' });
+    await fixture.whenStable();
+    const nav = el.querySelector('nav')!;
+    for (const label of ['Agenda', 'Reservar por teléfono', 'Ajustes', 'Salir']) {
+      expect(nav.textContent).toContain(label);
+    }
+    const out = Array.from(nav.querySelectorAll('button')).find((b) => b.textContent === 'Salir')!;
+    out.click();
+    expect(auth.signOut).toHaveBeenCalled();
+  });
+
+  it('toggles the phone menu and keeps aria-expanded in sync', async () => {
+    const { fixture, el } = setup({ kind: 'signed-out' });
+    await fixture.whenStable();
+    const button = el.querySelector<HTMLButtonElement>('.menu-button')!;
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    button.click();
+    await fixture.whenStable();
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(el.querySelector('nav')!.classList).toContain('open');
+  });
+
+  it('shows the fixed notice, then the booking summary once a service is chosen', async () => {
+    const { fixture, el } = setup({ kind: 'signed-out' });
+    await fixture.whenStable();
+    const info = () => el.querySelector('.info')!.textContent!;
+    expect(info()).toContain(BRAND.hours[0]);
+    TestBed.inject(BookingDraftService).set({
+      serviceName: 'Masaje relajante',
+      date: '2026-12-22',
+      slot: null,
+    });
+    await fixture.whenStable();
+    expect(info()).toContain('Tu turno:');
+    expect(info()).toContain('Masaje relajante');
   });
 });
 

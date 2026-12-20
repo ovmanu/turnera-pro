@@ -2,6 +2,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
+  effect,
   inject,
   input,
   OnInit,
@@ -17,6 +19,7 @@ import {
   formatPrice,
   formatTime,
 } from '../core/business-time';
+import { BookingDraftService } from '../core/booking-draft';
 import { BookingApi, BookingError, Confirmation, Service } from './booking-api';
 
 type LoadState = 'loading' | 'ready' | 'error';
@@ -47,6 +50,7 @@ const errorMessages: Record<string, string> = {
 })
 export class BookingPage implements OnInit {
   private readonly api = inject(BookingApi);
+  private readonly drafts = inject(BookingDraftService);
 
   /** True when the owner books on behalf of a customer (changes only the wording and links). */
   readonly owner = input(false);
@@ -80,6 +84,19 @@ export class BookingPage implements OnInit {
   readonly formatLongDate = formatLongDate;
   readonly formatBusinessDate = formatBusinessDate;
   readonly formatPrice = formatPrice;
+
+  constructor() {
+    // Feeds the top bar with what is being chosen; cleared on confirmation and on leaving.
+    effect(() => {
+      const service = this.service();
+      this.drafts.set(
+        service && !this.confirmation()
+          ? { serviceName: service.name, date: this.date(), slot: this.slot() }
+          : null,
+      );
+    });
+    inject(DestroyRef).onDestroy(() => this.drafts.set(null));
+  }
 
   // Guards against answers arriving out of order when the user changes service or date fast.
   private slotsRequest = 0;

@@ -1,0 +1,29 @@
+<footer class="site-footer">
+  <div class="cols">
+    <section>
+      <h2>{{ brand.name }}</h2>
+      <p>{{ brand.tagline }}</p>
+    </section>
+    <section>
+      <h2>Horarios</h2>
+      <ul>
+        @for (line of brand.hours; track line) {
+          <li>{{ line }}</li>
+        }
+      </ul>
+    </section>
+    <section>
+      <h2>Contacto</h2>
+      <ul>
+        <li>{{ brand.address }}</li>
+        <li>Tel. {{ brand.phone }}</li>
+        <li>{{ brand.email }}</li>
+      </ul>
+    </section>
+  </div>
+  <p class="legal">
+    Demo de portfolio con datos ficticios: no es un negocio real. ·
+    <a href="https://github.com/ovmanu/turnera-pro">Código en GitHub</a> ·
+    <a routerLink="/login">Acceso del dueño</a> · © {{ year }}
+  </p>
+</footer>
