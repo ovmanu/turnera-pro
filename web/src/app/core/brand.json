@@ -1,0 +1,9 @@
+{
+  "name": "Sereno Spa",
+  "tagline": "Reservá tu turno online en un minuto",
+  "phone": "11 5555-0000",
+  "address": "Av. Ficticia 1234, Buenos Aires",
+  "email": "hola@sereno.example",
+  "hours": ["Lunes a viernes · 09:00–19:00", "Sábados · 09:00–14:00", "Domingos · cerrado"],
+  "colors": { "primary": "#2E4A3E", "primaryDark": "#22352D", "background": "#F6F2EB" }
+}
