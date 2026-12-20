@@ -65,7 +65,7 @@ Bug found: reloading or opening `/#/admin/ajustes` or `/#/admin/reservar` direct
 | 2026-12-20 | ~0.5 | B20: booking page restyle (stepper, summary panel), BookingDraftService test (approximate) |
 | 2026-12-20 | ~0.3 | B21: owner panel and login on tokens, duplicate nav removed (approximate) |
 | 2026-12-20 | ~0.6 | B22: migration applied (owner-approved) and SQL tests 8/8 PASS, form, API, agenda (approximate) |
-| 2026-12-20 | ~0.4 | B23 list prepared; B24 local responsive/a11y pass on public screens with screenshots (approximate) |
+| 2026-12-20 | ~0.4 | B23 catalog created on the hosted DB (owner-authorized); B24 local responsive/a11y pass on public screens with screenshots (approximate) |
 
 Remaining mandatory estimate after R2 review: ~5–7.5 h (R2 review, owner-approved 2026-12-19; backlog items added to B8, B9, B11, B12 and optional B14).
 
