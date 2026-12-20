@@ -1,4 +1,4 @@
-# Spa demo catalog (B23) — proposed, not yet created
+# Spa demo catalog (B23) — created 2026-12-20 (ids 173-181)
 
 Fictitious services for the demo business (display name in `web/src/app/core/brand.json`). Categories are not a database column: each name carries the category as a prefix, so the landing and booking lists group visually by name.
 
