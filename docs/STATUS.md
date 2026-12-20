@@ -21,6 +21,8 @@ Needs the owner (nothing done without approval):
 4. Optional read-only catalog checks (the SQL in the R3 report) to compare grants and policies with the migrations.
 5. Approve a migration that drops the redundant owner UPDATE policy on `appointments` (M2).
 
+B11 prepared on branch `b11-ci` (2026-12-20, not pushed): `.github/workflows/ci.yml`, hash routing, README Deploy section, DECISIONS entry (login origin option A chosen by default as the owner delegated the form; abuse protection deliberately out of scope for the demo). Verified locally: production build with `--base-href /turnera-pro/` (base correct, no source maps, no secret-looking values), the artifact checks and both gitleaks commands from the workflow, `verify.ps1`. NOT verified: the workflow itself (it has never run on GitHub) and the deployed smoke test. To finish B11: owner approves push and PR, merges, sets Settings > Pages > Source = GitHub Actions, then the first deploy and the smoke test run (book, agenda, cancel, sign-out, reload on `/#/admin`).
+
 Then B11 with the R3 plan (hash routing, `--base-href /turnera-pro/`, CI with every control mandatory, deploy only from main, smoke test on the deployed URL) and B12 (limitations listed in the R3 report).
 
 Deferred from the R2 review (see `BACKLOG.md`): I3 as optional B14, I6/M2/M3/M7 in B12, I7 in B11.
