@@ -11,7 +11,7 @@
 
 @if (confirmation(); as c) {
   <section class="card confirmation" aria-live="polite">
-    <h2>¡Turno reservado!</h2>
+    <h2 #confirmTitle tabindex="-1">¡Turno reservado!</h2>
     <p>
       <strong>{{ c.service_name }}</strong><br />
       {{ formatLongDate(c.starts_at) }}, de {{ formatTime(c.starts_at) }} a
@@ -23,128 +23,190 @@
     }
   </section>
 } @else {
-  <section class="card">
-    <h2>1. Elegí el servicio</h2>
-    @switch (servicesState()) {
-      @case ('loading') {
-        <p class="muted">Cargando servicios…</p>
-      }
-      @case ('error') {
-        <p class="error">No pudimos cargar los servicios.</p>
-        <button type="button" (click)="loadServices()">Reintentar</button>
-      }
-      @default {
-        @if (services().length === 0) {
-          <p class="muted">Todavía no hay servicios disponibles.</p>
-        } @else {
-          <div class="options">
-            @for (s of services(); track s.id) {
-              <button
-                type="button"
-                class="option"
-                [class.selected]="service()?.id === s.id"
-                [attr.aria-pressed]="service()?.id === s.id"
-                [disabled]="submitting()"
-                (click)="selectService(s)"
-              >
-                <span class="option-title">{{ s.name }}</span>
-                <span class="muted">{{ s.duration_minutes }} min · {{ formatPrice(s.price) }}</span>
-              </button>
-            }
-          </div>
-        }
-      }
+  <ol class="steps" aria-label="Pasos de la reserva">
+    @for (s of stepLabels; track s; let i = $index) {
+      <li
+        class="step"
+        [class.on]="step() >= i + 1"
+        [attr.aria-current]="step() === i + 1 ? 'step' : null"
+      >
+        <b aria-hidden="true">{{ i + 1 }}</b>{{ s }}
+      </li>
     }
-  </section>
-
-  @if (service()) {
-    <section class="card">
-      <h2>2. Elegí el día y el horario</h2>
-      <label class="field">
-        <span>Día</span>
-        <input
-          type="date"
-          [min]="minDate"
-          [max]="maxDate"
-          [value]="date()"
-          [disabled]="submitting()"
-          (change)="changeDate($any($event.target).value, $any($event.target))"
-        />
-      </label>
-      <p class="muted">{{ formatBusinessDate(date()) }} · horarios de Buenos Aires</p>
-
-      @switch (slotsState()) {
-        @case ('loading') {
-          <p class="muted">Buscando horarios libres…</p>
-        }
-        @case ('error') {
-          <p class="error">No pudimos cargar los horarios.</p>
-          <button type="button" (click)="loadSlots()">Reintentar</button>
-        }
-        @default {
-          @if (slots().length === 0) {
-            <p class="muted">No hay horarios libres ese día. Probá con otro.</p>
-          } @else {
-            <div class="slots">
-              @for (s of slots(); track s) {
-                <button
-                  type="button"
-                  class="slot"
-                  [class.selected]="slot() === s"
-                  [attr.aria-pressed]="slot() === s"
-                  [disabled]="submitting()"
-                  (click)="selectSlot(s)"
-                >
-                  {{ formatTime(s) }}
-                </button>
-              }
-            </div>
+  </ol>
+  <div class="layout">
+    <div class="main">
+      <section class="card">
+        <h2>1. Elegí el servicio</h2>
+        @switch (servicesState()) {
+          @case ('loading') {
+            <p class="muted">Cargando servicios…</p>
+          }
+          @case ('error') {
+            <p class="error">No pudimos cargar los servicios.</p>
+            <button type="button" (click)="loadServices()">Reintentar</button>
+          }
+          @default {
+            @if (services().length === 0) {
+              <p class="muted">Todavía no hay servicios disponibles.</p>
+            } @else {
+              <div class="options">
+                @for (s of services(); track s.id) {
+                  <button
+                    type="button"
+                    class="option"
+                    [class.selected]="service()?.id === s.id"
+                    [attr.aria-pressed]="service()?.id === s.id"
+                    [disabled]="submitting()"
+                    (click)="selectService(s)"
+                  >
+                    <span class="option-title">{{ s.name }}</span>
+                    <span class="muted"
+                      >{{ s.duration_minutes }} min · {{ formatPrice(s.price) }}</span
+                    >
+                  </button>
+                }
+              </div>
+            }
           }
         }
-      }
-    </section>
-  }
+      </section>
 
-  @if (service() && slot()) {
-    <form class="card" (submit)="$event.preventDefault(); submit()">
-      @if (owner()) {
-        <h2>3. Datos del cliente</h2>
-      } @else {
-        <h2>3. Tus datos</h2>
-        <p class="muted">Es una demo: usá datos ficticios, no ingreses teléfonos reales.</p>
-      }
-      <label class="field">
-        <span>Nombre</span>
-        <input
-          name="name"
-          autocomplete="off"
-          maxlength="100"
-          required
-          [value]="customerName()"
-          [readOnly]="submitting()"
-          (input)="customerName.set($any($event.target).value)"
-        />
-      </label>
-      <label class="field">
-        <span>Teléfono</span>
-        <input
-          name="phone"
-          type="tel"
-          autocomplete="off"
-          placeholder="11 5555-1234"
-          required
-          [value]="customerPhone()"
-          [readOnly]="submitting()"
-          (input)="customerPhone.set($any($event.target).value)"
-        />
-      </label>
-      <button type="submit" class="primary" [disabled]="!canSubmit()">
-        {{ submitting() ? 'Reservando…' : 'Reservar ' + formatTime(slot()!) }}
-      </button>
-    </form>
-  }
+      @if (service()) {
+        <section class="card">
+          <h2>2. Elegí el día y el horario</h2>
+          <label class="field">
+            <span>Día</span>
+            <input
+              type="date"
+              [min]="minDate"
+              [max]="maxDate"
+              [value]="date()"
+              [disabled]="submitting()"
+              (change)="changeDate($any($event.target).value, $any($event.target))"
+            />
+          </label>
+          <p class="muted">{{ formatBusinessDate(date()) }} · horarios de Buenos Aires</p>
 
-  @if (message()) {
-    <p class="error" role="alert">{{ message() }}</p>
-  }
+          @switch (slotsState()) {
+            @case ('loading') {
+              <p class="muted">Buscando horarios libres…</p>
+            }
+            @case ('error') {
+              <p class="error">No pudimos cargar los horarios.</p>
+              <button type="button" (click)="loadSlots()">Reintentar</button>
+            }
+            @default {
+              @if (slots().length === 0) {
+                <p class="muted">No hay horarios libres ese día. Probá con otro.</p>
+              } @else {
+                <div class="slots">
+                  @for (s of slots(); track s) {
+                    <button
+                      type="button"
+                      class="slot"
+                      [class.selected]="slot() === s"
+                      [attr.aria-pressed]="slot() === s"
+                      [disabled]="submitting()"
+                      (click)="selectSlot(s)"
+                    >
+                      {{ formatTime(s) }}
+                    </button>
+                  }
+                </div>
+              }
+            }
+          }
+        </section>
+      }
+
+      @if (service() && slot()) {
+        <form class="card" (submit)="$event.preventDefault(); submit()">
+          @if (owner()) {
+            <h2>3. Datos del cliente</h2>
+          } @else {
+            <h2>3. Tus datos</h2>
+            <p class="muted">
+              Es una demo: usá datos ficticios, no ingreses teléfonos ni emails reales.
+            </p>
+          }
+          <label class="field">
+            <span>Nombre</span>
+            <input
+              name="name"
+              autocomplete="off"
+              maxlength="100"
+              required
+              [value]="customerName()"
+              [readOnly]="submitting()"
+              (input)="customerName.set($any($event.target).value)"
+            />
+          </label>
+          <label class="field">
+            <span>Teléfono</span>
+            <input
+              name="phone"
+              type="tel"
+              autocomplete="off"
+              placeholder="11 5555-1234"
+              required
+              [value]="customerPhone()"
+              [readOnly]="submitting()"
+              (input)="customerPhone.set($any($event.target).value)"
+            />
+          </label>
+          <label class="field">
+            <span>Email{{ owner() ? ' (opcional)' : '' }}</span>
+            <input
+              name="email"
+              type="email"
+              autocomplete="off"
+              maxlength="254"
+              placeholder="nombre@ejemplo.com"
+              [required]="!owner()"
+              [value]="customerEmail()"
+              [readOnly]="submitting()"
+              (input)="customerEmail.set($any($event.target).value)"
+            />
+          </label>
+          @if (!owner()) {
+            <p class="muted small">
+              Lo guardamos solo para que el local pueda contactarte por este turno. En esta demo no
+              se envían emails.
+            </p>
+          }
+          <button type="submit" class="primary" [disabled]="!canSubmit()">
+            {{ submitting() ? 'Reservando…' : 'Reservar ' + formatTime(slot()!) }}
+          </button>
+        </form>
+      }
+
+      @if (message()) {
+        <p class="error" role="alert">{{ message() }}</p>
+      }
+    </div>
+    <aside class="side" aria-label="Resumen de tu turno">
+      <div class="card">
+        <h2>Tu turno</h2>
+        @if (service(); as s) {
+          <dl class="summary">
+            <dt>Servicio</dt>
+            <dd>{{ s.name }}</dd>
+            <dt>Cuándo</dt>
+            <dd>
+              {{ formatBusinessDate(date()) }}
+              @if (slot(); as t) {
+                · {{ formatTime(t) }}
+              }
+            </dd>
+            <dt>Duración y precio</dt>
+            <dd>{{ s.duration_minutes }} min · {{ formatPrice(s.price) }}</dd>
+          </dl>
+        } @else {
+          <p class="muted">Elegí un servicio para ver el resumen.</p>
+        }
+        <p class="muted small">Sin cargo por reservar. Para cancelar, llamá al local.</p>
+      </div>
+    </aside>
+  </div>
 }

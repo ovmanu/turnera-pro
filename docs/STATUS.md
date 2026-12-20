@@ -22,7 +22,9 @@ Deferred from the R2 review (see `BACKLOG.md`): I3 as optional B14, I6/M2/M3/M7 
 
 ## Blockers and questions for product
 
-None open. Decided: login origin = GitHub Pages with the caveat documented (`DECISIONS.md` 2026-12-20, `PRODUCT.md`); abuse protection out of scope for the demo (a real product would ask for a deposit). Existing GitHub issues #5–#12 keep their original criteria (the sync script does not update issues); `BACKLOG.md` is the source of truth.
+**Decided (R4 #2, owner, 2026-12-20): require the email in the database unless the caller is the owner; prepared as B26 in `supabase/pending/`, to apply only after the stage-2 frontend is deployed and verified, with written approval.** Previously open: the customer email is required only by the form (the owner may omit it for phone bookings); the database accepts NULL from every role, which keeps the old frontend working during the deploy. Decide: keep it as a form rule (documented here), or enforce it in a later migration (`INVALID_INPUT` unless the caller is the owner) after the old frontend is gone.
+
+**R4 review (B16-B25, external, 2026-12-20) triage.** Fixed on branch `r4-fixes`: #1 owner phone-booking form removed and redirect to login when the session ends; #3 email shown as text (no `mailto:`); #8 a booking is not sent if the page was left while the catalog was re-read; #9 saving hours refreshes the public hours text; #10 hours request can no longer stay on loading (rejections, concurrent calls, stale answers); #11 the top bar shows today's hours instead of the first group; #12 long names and emails wrap (checked at 375 px); #13 footer focus ring and badge contrast; #14 touch targets (footer retry, back links, day arrows; the email link is gone); #15 focus moves to the confirmation heading; #16 header link destinations tested; #17 partly (new tests for the above); #5 SQL tests extended (owner/stranger reads and direct UPDATE denial, exact rows and ACL for the hours RPC); B25 migration applied and `test-db.ps1 -Yes` 9/9 PASS with the owner's written approval. Not changed: #4 (email normalization differences, minor), #6/#7 (deploy order, already documented: apply B25 before the frontend), #18 fixed afterwards on branch `b26-require-email` (owner: colors come from `brand.json`, applied as CSS variables at startup), #19 (bundle 525 kB over the 500 kB warning, not an error).
 
 ## Manual check of B13 and B14 on the deployed URL (2026-12-20, next day)
 
@@ -62,6 +64,13 @@ Bug found: reloading or opening `/#/admin/ajustes` or `/#/admin/reservar` direct
 | 2026-12-20 | ~0.5 | B12: README, limitations, retrospective (approximate) |
 | 2026-12-20 | ~0.5 | B13: owner phone-booking screen, SoftwareFactory proposals (approximate) |
 | 2026-12-20 | ~0.25 | B14: reconfirm service changes, backlog and issues cleanup (approximate) |
+| 2026-12-20 | ~0.5 | B20: booking page restyle (stepper, summary panel), BookingDraftService test (approximate) |
+| 2026-12-20 | ~0.3 | B21: owner panel and login on tokens, duplicate nav removed (approximate) |
+| 2026-12-20 | ~0.6 | B22: migration applied (owner-approved) and SQL tests 8/8 PASS, form, API, agenda (approximate) |
+| 2026-12-20 | ~0.4 | B23 catalog created on the hosted DB (owner-authorized); B24 local responsive/a11y pass on public screens with screenshots (approximate) |
+| 2026-12-20 | ~0.1 | Hours text in brand.json aligned to the hosted hours; B25 (hours from the database) added by the owner's request (approximate) |
+| 2026-12-20 | ~0.6 | B25: public hours RPC migration and SQL tests (not applied), hours service, header/landing/footer (approximate) |
+| 2026-12-20 | ~0.9 | R4 review intake and fixes (approximate) |
 
 Remaining mandatory estimate after R2 review: ~5–7.5 h (R2 review, owner-approved 2026-12-19; backlog items added to B8, B9, B11, B12 and optional B14).
 

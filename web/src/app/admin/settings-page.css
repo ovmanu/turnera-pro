@@ -6,9 +6,10 @@
 }
 
 .card {
-  border: 1px solid #ddd;
-  border-radius: 0.75rem;
-  padding: 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  padding: 1.25rem;
   margin: 1rem 0;
 }
 
@@ -34,11 +35,11 @@ h4 {
 }
 
 .muted {
-  color: #666;
+  color: var(--color-muted);
 }
 
 .error {
-  color: #b00020;
+  color: var(--color-danger);
 }
 
 .list {
@@ -53,16 +54,17 @@ h4 {
   justify-content: space-between;
   align-items: center;
   gap: 0.5rem;
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--color-border);
   padding: 0.6rem 0;
 }
 
 .item.inactive {
-  color: #777;
+  color: var(--color-muted);
 }
 
 .badge {
-  background: #eee;
+  background: var(--color-border);
+  color: var(--color-text);
   border-radius: 0.5rem;
   padding: 0.1rem 0.5rem;
   font-size: 0.8rem;
@@ -76,7 +78,7 @@ h4 {
 }
 
 .subcard {
-  border: 1px solid #ddd;
+  border: 1px solid var(--color-border);
   border-radius: 0.5rem;
   padding: 0.75rem;
   margin: 0.75rem 0;
@@ -103,7 +105,7 @@ select {
   font: inherit;
   padding: 0.6rem;
   min-height: 2.75rem;
-  border: 1px solid #bbb;
+  border: 1px solid var(--color-border-strong);
   border-radius: 0.5rem;
   box-sizing: border-box;
 }
@@ -116,9 +118,9 @@ input[type='checkbox'] {
 button {
   font: inherit;
   cursor: pointer;
-  border: 1px solid #bbb;
+  border: 1px solid var(--color-border-strong);
   border-radius: 0.5rem;
-  background: #fff;
+  background: var(--color-surface);
   padding: 0.6rem 0.9rem;
   min-height: 2.75rem;
 }
@@ -129,13 +131,19 @@ button:disabled {
 }
 
 button.primary {
-  background: #1a56db;
-  border-color: #1a56db;
-  color: #fff;
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-primary-contrast);
 }
 
 button.danger {
-  background: #b00020;
-  border-color: #b00020;
-  color: #fff;
+  background: var(--color-danger);
+  border-color: var(--color-danger);
+  color: var(--color-primary-contrast);
+}
+
+.top a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
 }

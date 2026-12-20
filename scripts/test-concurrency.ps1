@@ -108,6 +108,7 @@ select (select id from svc) as service_id, (select day from d) as day,
         $client.SendAsync((New-RpcRequest 'book_appointment' @{
             p_service_id = $serviceId; p_starts_at = $slot
             p_customer_name = "Concurrency $_"; p_customer_phone = '1100000000'
+            p_customer_email = 'concurrency@example.com'
         }))
     })
     [System.Threading.Tasks.Task]::WaitAll([System.Threading.Tasks.Task[]]$tasks)

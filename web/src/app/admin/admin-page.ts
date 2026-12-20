@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, effect, inject, OnInit, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { AuthService } from '../core/auth';
 import { businessToday, formatBusinessDate, formatTime } from '../core/business-time';
 import { AgendaApi, AgendaItem, CancelError } from './agenda-api';
@@ -17,7 +17,7 @@ const cancelMessages: Record<string, string> = {
 /** Owner panel: day agenda with cancellation. Settings arrive in B10. */
 @Component({
   selector: 'app-admin-page',
-  imports: [RouterLink],
+  imports: [],
   templateUrl: './admin-page.html',
   styleUrl: './admin-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

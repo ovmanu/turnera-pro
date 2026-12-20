@@ -37,11 +37,17 @@ describe('BookingApi', () => {
     const row = { service_name: 'Corte', starts_at: 's', ends_at: 'e' };
     rpc.mockResolvedValue({ data: [row], error: null });
     expect(await api.book(1, 's', 'Ana', '1155551234')).toEqual(row);
+    await api.book(1, 's', 'Ana', '1155551234', ' ana@example.com ');
+    expect(rpc).toHaveBeenLastCalledWith(
+      'book_appointment',
+      expect.objectContaining({ p_customer_email: 'ana@example.com' }),
+    );
     expect(rpc).toHaveBeenCalledWith('book_appointment', {
       p_service_id: 1,
       p_starts_at: 's',
       p_customer_name: 'Ana',
       p_customer_phone: '1155551234',
+      p_customer_email: null,
     });
   });
 

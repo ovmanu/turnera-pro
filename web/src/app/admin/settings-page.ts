@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { BusinessHoursService } from '../core/business-hours';
 import { formatLongDate, formatPrice, formatTime, timeToMinutes } from '../core/business-time';
 import { outsideHours } from './outside-hours';
 import {
@@ -49,6 +50,7 @@ const writeMessages: Record<string, string> = {
 })
 export class SettingsPage implements OnInit {
   private readonly api = inject(SettingsApi);
+  private readonly publicHours = inject(BusinessHoursService);
 
   readonly state = signal<LoadState>('loading');
   readonly services = signal<ServiceRow[]>([]);
@@ -205,6 +207,8 @@ export class SettingsPage implements OnInit {
         open.map((d) => ({ weekday: d.weekday, opens_at: d.opens, closes_at: d.closes })),
       ),
     );
+    // R4: refresh the public hours text shown by the header, landing and footer.
+    void this.publicHours.load(true);
   }
 
   // ---- slot step ----

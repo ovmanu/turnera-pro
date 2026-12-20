@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { vi } from 'vitest';
+import { BusinessHoursService } from '../core/business-hours';
 import { SettingsPage } from './settings-page';
 import {
   FutureAppointment,
@@ -12,6 +13,8 @@ import {
 
 const svc: ServiceRow = { id: 1, name: 'Corte', duration_minutes: 30, price: 8000, active: true };
 const hours: HoursRow[] = [{ weekday: 1, opens_at: '09:00:00', closes_at: '18:00:00' }];
+
+const publicHours = { load: vi.fn() };
 
 describe('SettingsPage', () => {
   let api: Record<string, ReturnType<typeof vi.fn>>;
@@ -30,8 +33,13 @@ describe('SettingsPage', () => {
       saveHours: vi.fn().mockResolvedValue(undefined),
       setSlotStep: vi.fn().mockResolvedValue(undefined),
     };
+    publicHours.load.mockClear();
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: SettingsApi, useValue: api }],
+      providers: [
+        provideRouter([]),
+        { provide: SettingsApi, useValue: api },
+        { provide: BusinessHoursService, useValue: publicHours },
+      ],
     });
   });
 
@@ -134,6 +142,8 @@ describe('SettingsPage', () => {
       { weekday: 1, opens_at: '09:00', closes_at: '18:00' },
       { weekday: 2, opens_at: '10:00', closes_at: '12:00' },
     ]);
+    // R4: the public hours text is refreshed after a save.
+    expect(publicHours.load).toHaveBeenCalledWith(true);
   });
 
   it('lists active future appointments that fall outside the hours, and keeps them', async () => {

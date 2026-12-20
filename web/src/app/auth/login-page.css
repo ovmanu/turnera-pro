@@ -6,9 +6,10 @@
 }
 
 .card {
-  border: 1px solid #ddd;
-  border-radius: 0.75rem;
-  padding: 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  padding: 1.25rem;
   margin: 1rem 0;
 }
 
@@ -18,11 +19,11 @@ h2 {
 }
 
 .muted {
-  color: #666;
+  color: var(--color-muted);
 }
 
 .error {
-  color: #b00020;
+  color: var(--color-danger);
 }
 
 .field {
@@ -35,7 +36,7 @@ input {
   font: inherit;
   padding: 0.6rem;
   min-height: 2.75rem;
-  border: 1px solid #bbb;
+  border: 1px solid var(--color-border-strong);
   border-radius: 0.5rem;
   box-sizing: border-box;
   width: 100%;
@@ -44,9 +45,9 @@ input {
 button {
   font: inherit;
   cursor: pointer;
-  border: 1px solid #bbb;
+  border: 1px solid var(--color-border-strong);
   border-radius: 0.5rem;
-  background: #fff;
+  background: var(--color-surface);
   padding: 0.6rem 0.9rem;
   min-height: 2.75rem;
 }
@@ -58,7 +59,12 @@ button:disabled {
 
 button.primary {
   width: 100%;
-  background: #1a56db;
-  border-color: #1a56db;
-  color: #fff;
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-primary-contrast);
+}
+
+button.primary {
+  border-radius: 999px;
+  font-weight: 600;
 }

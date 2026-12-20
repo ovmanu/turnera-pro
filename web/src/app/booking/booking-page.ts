@@ -2,10 +2,14 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
+  effect,
   inject,
   input,
   OnInit,
   signal,
+  viewChild,
+  ElementRef,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
@@ -17,6 +21,7 @@ import {
   formatPrice,
   formatTime,
 } from '../core/business-time';
+import { BookingDraftService } from '../core/booking-draft';
 import { BookingApi, BookingError, Confirmation, Service } from './booking-api';
 
 type LoadState = 'loading' | 'ready' | 'error';
@@ -26,7 +31,8 @@ const errorMessages: Record<string, string> = {
   PAST: 'Ese horario ya pasó. Elegí otro de la lista actualizada.',
   OUTSIDE_HOURS: 'Ese horario ya no está disponible. Elegí otro de la lista actualizada.',
   INVALID_SERVICE: 'Ese servicio ya no está disponible. Elegí otro.',
-  INVALID_INPUT: 'Revisá los datos: nombre de 1 a 100 caracteres y un teléfono de 8 a 15 dígitos.',
+  INVALID_INPUT:
+    'Revisá los datos: nombre de 1 a 100 caracteres, un teléfono de 8 a 15 dígitos y un email válido.',
   SERVICE_CHANGED:
     'El precio o la duración de ese servicio cambió. Actualizamos la lista: elegí el servicio de nuevo.',
   UNKNOWN:
@@ -47,6 +53,7 @@ const errorMessages: Record<string, string> = {
 })
 export class BookingPage implements OnInit {
   private readonly api = inject(BookingApi);
+  private readonly drafts = inject(BookingDraftService);
 
   /** True when the owner books on behalf of a customer (changes only the wording and links). */
   readonly owner = input(false);
@@ -63,6 +70,7 @@ export class BookingPage implements OnInit {
   readonly slot = signal<string | null>(null);
   readonly customerName = signal('');
   readonly customerPhone = signal('');
+  readonly customerEmail = signal('');
   readonly submitting = signal(false);
   readonly message = signal<string | null>(null);
   readonly confirmation = signal<Confirmation | null>(null);
@@ -73,13 +81,41 @@ export class BookingPage implements OnInit {
       !!this.slot() &&
       this.customerName().trim().length > 0 &&
       this.customerPhone().trim().length > 0 &&
+      (this.owner() ? true : this.customerEmail().trim().length > 0) &&
       !this.submitting(),
   );
+
+  private readonly confirmTitle = viewChild<ElementRef<HTMLElement>>('confirmTitle');
+
+  readonly stepLabels = ['Servicio', 'Día y horario', 'Tus datos'];
+  /** Current step for the stepper: 1 service, 2 day and slot, 3 customer data. */
+  readonly step = computed(() => (!this.service() ? 1 : !this.slot() ? 2 : 3));
 
   readonly formatTime = formatTime;
   readonly formatLongDate = formatLongDate;
   readonly formatBusinessDate = formatBusinessDate;
   readonly formatPrice = formatPrice;
+
+  constructor() {
+    // Feeds the top bar with what is being chosen; cleared on confirmation and on leaving.
+    effect(() => {
+      const service = this.service();
+      this.drafts.set(
+        service && !this.confirmation()
+          ? { serviceName: service.name, date: this.date(), slot: this.slot() }
+          : null,
+      );
+    });
+    // R4: after confirming, keyboard focus moves to the confirmation heading (not to <body>).
+    effect(() => this.confirmTitle()?.nativeElement.focus());
+    inject(DestroyRef).onDestroy(() => {
+      this.destroyed = true;
+      this.drafts.set(null);
+    });
+  }
+
+  // R4: set when the page is left, so a booking that has not started yet is never sent.
+  private destroyed = false;
 
   // Guards against answers arriving out of order when the user changes service or date fast.
   private slotsRequest = 0;
@@ -154,7 +190,9 @@ export class BookingPage implements OnInit {
     this.submitting.set(true);
     this.message.set(null);
     try {
-      if (await this.serviceChanged(service)) {
+      const changed = await this.serviceChanged(service);
+      if (this.destroyed) return;
+      if (changed) {
         this.message.set(errorMessages['SERVICE_CHANGED']);
         this.service.set(null);
         this.slot.set(null);
@@ -166,6 +204,7 @@ export class BookingPage implements OnInit {
         slot,
         this.customerName(),
         this.customerPhone(),
+        this.customerEmail(),
       );
       this.confirmation.set(confirmation);
     } catch (error) {
@@ -217,6 +256,7 @@ export class BookingPage implements OnInit {
     this.slot.set(null);
     this.customerName.set('');
     this.customerPhone.set('');
+    this.customerEmail.set('');
     this.message.set(null);
     void this.loadSlots();
   }

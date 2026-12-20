@@ -1,0 +1,59 @@
+.site-footer {
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  margin-top: 2rem;
+}
+
+.cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1.5rem;
+  max-width: 70rem;
+  margin: 0 auto;
+  padding: 2rem 1rem 1rem;
+}
+
+h2 {
+  color: var(--color-primary-contrast);
+  font-size: 1.1rem;
+  margin: 0 0 0.5rem;
+}
+
+p,
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+
+a {
+  color: var(--color-primary-contrast);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+}
+
+.legal {
+  max-width: 70rem;
+  margin: 0 auto;
+  padding: 1rem;
+  border-top: 1px solid rgb(255 255 255 / 30%);
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline-color: var(--color-primary-contrast);
+}
+
+button {
+  font: inherit;
+  color: var(--color-primary-contrast);
+  background: transparent;
+  border: 1px solid currentcolor;
+  border-radius: 0.5rem;
+  min-height: var(--touch-target);
+  min-width: var(--touch-target);
+  padding: 0.25rem 0.75rem;
+  cursor: pointer;
+}

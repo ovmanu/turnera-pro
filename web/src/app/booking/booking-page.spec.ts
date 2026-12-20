@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { vi } from 'vitest';
 import { BookingApi, BookingError, Confirmation, Service } from './booking-api';
 import { BookingPage } from './booking-page';
+import { BookingDraftService } from '../core/booking-draft';
 
 const haircut: Service = { id: 1, name: 'Corte', duration_minutes: 30, price: 8000 };
 const color: Service = { id: 2, name: 'Color', duration_minutes: 60, price: 20000 };
@@ -56,6 +57,7 @@ describe('BookingPage', () => {
     page.selectSlot(slotA);
     page.customerName.set('Ana');
     page.customerPhone.set('1155551234');
+    page.customerEmail.set('ana@example.com');
     await fixture.whenStable();
   }
 
@@ -130,7 +132,13 @@ describe('BookingPage', () => {
     await chooseSlotAndFill(fixture, page);
     await page.submit();
     await fixture.whenStable();
-    expect(api.book).toHaveBeenCalledWith(haircut.id, slotA, 'Ana', '1155551234');
+    expect(api.book).toHaveBeenCalledWith(
+      haircut.id,
+      slotA,
+      'Ana',
+      '1155551234',
+      'ana@example.com',
+    );
     expect(el.querySelector('.confirmation')?.textContent).toContain('¡Turno reservado!');
     expect(el.querySelector('.confirmation')?.textContent).toContain('09:00');
   });
@@ -192,7 +200,13 @@ describe('BookingPage', () => {
     expect(el.querySelector<HTMLButtonElement>('.option')?.disabled).toBe(true);
     pending.resolve(confirmation);
     await inFlight;
-    expect(api.book).toHaveBeenCalledWith(haircut.id, slotA, 'Ana', '1155551234');
+    expect(api.book).toHaveBeenCalledWith(
+      haircut.id,
+      slotA,
+      'Ana',
+      '1155551234',
+      'ana@example.com',
+    );
     expect(page.confirmation()).toEqual(confirmation);
   });
 
@@ -234,6 +248,7 @@ describe('BookingPage', () => {
     await page.submit();
     page.customerName.set('  ');
     page.customerPhone.set('1155551234');
+    page.customerEmail.set('ana@example.com');
     await page.submit();
     expect(api.book).not.toHaveBeenCalled();
   });
@@ -246,6 +261,7 @@ describe('BookingPage', () => {
     expect(page.canSubmit()).toBe(false);
     page.customerName.set('  ');
     page.customerPhone.set('1155551234');
+    page.customerEmail.set('ana@example.com');
     expect(page.canSubmit()).toBe(false);
   });
 
@@ -269,7 +285,7 @@ describe('BookingPage', () => {
       const { fixture, page } = await create();
       await chooseSlotAndFill(fixture, page);
       await page.submit();
-      expect(api.book).toHaveBeenCalledWith(1, slotA, 'Ana', '1155551234');
+      expect(api.book).toHaveBeenCalledWith(1, slotA, 'Ana', '1155551234', 'ana@example.com');
       expect(page.confirmation()).not.toBeNull();
     });
 
@@ -325,7 +341,7 @@ describe('BookingPage', () => {
       expect(el.querySelector('form h2')?.textContent).toContain('Datos del cliente');
       await page.submit();
       await fixture.whenStable();
-      expect(api.book).toHaveBeenCalledWith(1, slotA, 'Ana', '1155551234');
+      expect(api.book).toHaveBeenCalledWith(1, slotA, 'Ana', '1155551234', 'ana@example.com');
       expect(el.querySelector('.confirmation')?.textContent).toContain('Turno reservado');
       expect(el.querySelector('.confirmation a')?.getAttribute('href')).toBe('/admin');
     });
@@ -337,6 +353,112 @@ describe('BookingPage', () => {
       await page.submit();
       await fixture.whenStable();
       expect(el.querySelector('[role="alert"]')?.textContent).toContain('se acaba de ocupar');
+    });
+  });
+
+  describe('B22 customer email', () => {
+    it('requires an email for customers but not for the owner', async () => {
+      const { fixture, page, el } = await create();
+      page.selectService(haircut);
+      await fixture.whenStable();
+      page.selectSlot(slotA);
+      page.customerName.set('Ana');
+      page.customerPhone.set('1155551234');
+      await fixture.whenStable();
+      expect(page.canSubmit()).toBe(false);
+      expect(el.querySelector<HTMLInputElement>('input[name="email"]')?.required).toBe(true);
+      page.customerEmail.set('ana@example.com');
+      expect(page.canSubmit()).toBe(true);
+    });
+
+    it('sends the email to the API', async () => {
+      const { fixture, page } = await create();
+      await chooseSlotAndFill(fixture, page);
+      await page.submit();
+      expect(api.book).toHaveBeenCalledWith(
+        haircut.id,
+        slotA,
+        'Ana',
+        '1155551234',
+        'ana@example.com',
+      );
+    });
+  });
+
+  describe('B22 owner', () => {
+    beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }));
+
+    it('lets the owner book a phone customer without an email', async () => {
+      const owner = TestBed.createComponent(BookingPage);
+      owner.componentRef.setInput('owner', true);
+      await owner.whenStable();
+      const op = owner.componentInstance;
+      op.selectService(haircut);
+      await owner.whenStable();
+      op.selectSlot(slotA);
+      op.customerName.set('Phone');
+      op.customerPhone.set('1155551234');
+      expect(op.canSubmit()).toBe(true);
+    });
+  });
+
+  describe('R4', () => {
+    it('does not send a booking if the page was left while the catalog was re-read', async () => {
+      const { fixture, page } = await create();
+      await chooseSlotAndFill(fixture, page);
+      const reread = deferred<Service[]>();
+      api.listServices.mockReturnValueOnce(reread.promise);
+      const submitting = page.submit();
+      fixture.destroy();
+      reread.resolve([haircut, color]);
+      await submitting;
+      expect(api.book).not.toHaveBeenCalled();
+    });
+
+    it('moves keyboard focus to the confirmation heading', async () => {
+      const { fixture, page, el } = await create();
+      document.body.appendChild(el);
+      await chooseSlotAndFill(fixture, page);
+      await page.submit();
+      await fixture.whenStable();
+      expect(document.activeElement).toBe(el.querySelector('.confirmation h2'));
+      el.remove();
+    });
+  });
+
+  describe('B20 stepper, summary and draft', () => {
+    it('advances the stepper and fills the summary panel as the customer chooses', async () => {
+      const { fixture, page, el } = await create();
+      expect(page.step()).toBe(1);
+      expect(el.querySelector('.side')?.textContent).toContain('Elegí un servicio');
+      page.selectService(haircut);
+      await fixture.whenStable();
+      expect(page.step()).toBe(2);
+      page.selectSlot(slotA);
+      await fixture.whenStable();
+      expect(page.step()).toBe(3);
+      const side = el.querySelector('.side')?.textContent ?? '';
+      expect(side).toContain('Corte');
+      expect(side).toContain('09:00');
+      expect(el.querySelector('.step[aria-current="step"]')?.textContent).toContain('Tus datos');
+    });
+
+    it('feeds BookingDraftService while choosing and clears it after booking', async () => {
+      const drafts = TestBed.inject(BookingDraftService);
+      const { fixture, page } = await create();
+      expect(drafts.draft()).toBeNull();
+      page.selectService(haircut);
+      await fixture.whenStable();
+      expect(drafts.draft()).toEqual(expect.objectContaining({ serviceName: 'Corte', slot: null }));
+      page.selectSlot(slotA);
+      await fixture.whenStable();
+      expect(drafts.draft()?.slot).toBe(slotA);
+      page.customerName.set('Ana');
+      page.customerPhone.set('1155551234');
+      page.customerEmail.set('ana@example.com');
+      await page.submit();
+      await fixture.whenStable();
+      expect(drafts.draft()).toBeNull();
     });
   });
 });

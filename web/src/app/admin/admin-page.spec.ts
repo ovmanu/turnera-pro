@@ -15,6 +15,7 @@ function item(over: Partial<AgendaItem>): AgendaItem {
     service_name: 'Corte',
     customer_name: 'Ana',
     customer_phone: '1155551234',
+    customer_email: 'ana@example.com',
     starts_at: future,
     ends_at: future,
     status: 'active',
@@ -52,11 +53,17 @@ describe('AdminPage', () => {
     expect(api.listDay).toHaveBeenCalledWith(page.date());
     expect(el.textContent).toContain('Ana');
     expect(el.textContent).toContain('Corte');
+    expect(el.querySelector('.contact')?.textContent).toContain('ana@example.com');
+    expect(el.querySelector('a[href^="mailto:"]')).toBeNull();
   });
 
-  it('links to the phone booking screen (B13)', async () => {
+  it('does not repeat the owner menu links or sign-out (they live in the header, B21)', async () => {
     const { el } = await create();
-    expect(el.querySelector('a[href="/admin/reservar"]')?.textContent).toContain('Reservar turno');
+    expect(el.querySelector('a[href="/admin/reservar"]')).toBeNull();
+    expect(el.querySelector('a[href="/admin/ajustes"]')).toBeNull();
+    expect(Array.from(el.querySelectorAll('button')).some((b) => b.textContent === 'Salir')).toBe(
+      false,
+    );
   });
 
   it('shows an empty day, and an error with retry', async () => {

@@ -2,9 +2,6 @@
   <div class="top">
     <h2>Agenda</h2>
     <span class="muted">{{ email() }}</span>
-    <a routerLink="/admin/reservar">Reservar turno</a>
-    <a routerLink="/admin/ajustes">Ajustes</a>
-    <button type="button" (click)="auth.signOut()">Salir</button>
   </div>
 
   <div class="day">
@@ -48,6 +45,9 @@
                 <br />
                 {{ item.customer_name }} ·
                 <a [href]="'tel:' + item.customer_phone">{{ item.customer_phone }}</a>
+                @if (item.customer_email) {
+                  · <span class="contact">{{ item.customer_email }}</span>
+                }
               </div>
               @if (confirming() === item.id) {
                 <div class="confirm" role="group" aria-label="Confirmar cancelación">
