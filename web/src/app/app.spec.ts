@@ -7,7 +7,7 @@ import { routes } from './app.routes';
 import { App } from './app';
 import { AuthService, AuthState } from './core/auth';
 import { BookingDraftService } from './core/booking-draft';
-import { BRAND, pageTitle } from './core/brand';
+import { applyBrandColors, BRAND, pageTitle } from './core/brand';
 
 const fakeHours = {
   state: signal<'loading' | 'ready' | 'error'>('ready'),
@@ -103,6 +103,29 @@ describe('brand', () => {
     const titles = routes.map((r) => r.title).filter((t): t is string => typeof t === 'string');
     expect(titles.length).toBeGreaterThan(0);
     for (const t of titles) expect(t.startsWith(`${BRAND.name} · `)).toBe(true);
+  });
+
+  it('applies the brand colors as CSS variables', () => {
+    const root = document.createElement('div');
+    applyBrandColors(root);
+    expect(root.style.getPropertyValue('--color-primary')).toBe(BRAND.colors.primary);
+    expect(root.style.getPropertyValue('--color-heading')).toBe(BRAND.colors.primaryDark);
+    expect(root.style.getPropertyValue('--color-bg')).toBe(BRAND.colors.background);
+  });
+
+  it('keeps the brand colors readable (WCAG AA 4.5:1)', () => {
+    const lum = (hex: string) => {
+      const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+      const [r, g, b] = c.map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const ratio = (a: string, b: string) => {
+      const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+      return (hi + 0.05) / (lo + 0.05);
+    };
+    expect(ratio('#ffffff', BRAND.colors.primary)).toBeGreaterThanOrEqual(4.5); // button text
+    expect(ratio(BRAND.colors.primaryDark, BRAND.colors.background)).toBeGreaterThanOrEqual(4.5); // headings
+    expect(ratio('#1f2a26', BRAND.colors.background)).toBeGreaterThanOrEqual(4.5); // body text
   });
 
   it('has the required brand keys', () => {

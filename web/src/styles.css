@@ -7,7 +7,8 @@
   --color-border-strong: #7a857e;
   --color-primary: #2e4a3e;
   --color-primary-contrast: #fff;
-  --color-primary-soft: #e3ebe4;
+  --color-primary-soft: color-mix(in srgb, var(--color-primary) 12%, white);
+  --color-heading: var(--color-primary);
   --color-danger: #b00020;
   --color-notice-bg: #fff6d6;
   --color-notice-border: #e3cf86;
@@ -29,7 +30,7 @@ h1,
 h2,
 h3 {
   font-family: var(--font-heading);
-  color: var(--color-primary);
+  color: var(--color-heading);
 }
 
 a {
