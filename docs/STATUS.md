@@ -16,7 +16,7 @@ Smoke test on the deployed URL (all PASS): HTTPS, assets and real catalog load w
 
 R3 dashboard steps done by Claude with the owner's written approval and checked by reloading the dashboard: sign-ups off, anonymous sign-ins off, manual linking off, Confirm email on, minimum password length 6 → 12, Site URL set to the Pages URL, no redirect URLs. Leaked-password protection stays off (needs the Pro plan; accepted). Hosted data left by the smoke test: one cancelled appointment on 2026-12-22 14:00 ("Prueba Humo", fictitious).
 
-Still open from R3: remove the original account's row from `public.owners` (needs the owner's separate OK, after the active account's login was confirmed on the deployed URL), optionally delete that Auth user; M2 migration (drop the redundant owner UPDATE policy on `appointments`, needs approval to apply).
+Owners (R3 I1) done 2026-12-20 with the owner's approval: the original account's row was removed from `public.owners` (guarded delete, one row affected); `public.owners` now has a single row, the active account, whose login was confirmed on the deployed URL. The original Auth user still exists without owner rights (deleting it from Auth is optional). Still open from R3: M2 migration (drop the redundant owner UPDATE policy on `appointments`; needs approval to apply).
 
 Next: B12 (close: README with live URL and limitations from the R3 report, real hours, retrospective). B13 and B14 are optional.
 
