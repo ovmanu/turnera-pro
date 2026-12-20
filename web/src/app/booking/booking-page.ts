@@ -11,7 +11,7 @@ import {
   viewChild,
   ElementRef,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
   addDays,
   BOOKING_HORIZON_DAYS,
@@ -54,6 +54,7 @@ const errorMessages: Record<string, string> = {
 export class BookingPage implements OnInit {
   private readonly api = inject(BookingApi);
   private readonly drafts = inject(BookingDraftService);
+  private readonly route = inject(ActivatedRoute);
 
   /** True when the owner books on behalf of a customer (changes only the wording and links). */
   readonly owner = input(false);
@@ -129,10 +130,25 @@ export class BookingPage implements OnInit {
     try {
       this.services.set(await this.api.listServices());
       this.servicesState.set('ready');
+      this.preselectFromLink();
     } catch {
       this.servicesState.set('error');
     }
   }
+
+  /**
+   * The landing links to /reservar?servicio=<id>: select that service once, if it is still in the
+   * catalog. Only on the first load, so retries or later reloads never override the customer's pick.
+   */
+  private preselectFromLink(): void {
+    if (this.service() || this.preselected) return;
+    this.preselected = true;
+    const id = Number(this.route.snapshot.queryParamMap.get('servicio'));
+    const wanted = this.services().find((s) => s.id === id);
+    if (wanted) this.selectService(wanted);
+  }
+
+  private preselected = false;
 
   selectService(service: Service): void {
     if (this.submitting()) return;

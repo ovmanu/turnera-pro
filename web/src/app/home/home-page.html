@@ -28,7 +28,7 @@
             <li class="card">
               <h3>{{ s.name }}</h3>
               <span class="muted">{{ s.duration_minutes }} min · {{ formatPrice(s.price) }}</span>
-              <a routerLink="/reservar">Reservar</a>
+              <a routerLink="/reservar" [queryParams]="{ servicio: s.id }">Reservar</a>
             </li>
           }
         </ul>

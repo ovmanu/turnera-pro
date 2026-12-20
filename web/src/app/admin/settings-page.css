@@ -147,3 +147,17 @@ button.danger {
   align-items: center;
   min-height: var(--touch-target);
 }
+
+/* B24: the whole label (checkbox + day name) is at least 44 px tall and wide enough to tap. */
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--touch-target);
+  min-width: var(--touch-target);
+}
+
+.check input[type='checkbox'] {
+  width: 1.5rem;
+  height: 1.5rem;
+}
