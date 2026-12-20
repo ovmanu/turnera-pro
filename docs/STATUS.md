@@ -2,7 +2,7 @@
 
 Owner: **development session**. Updated at the end of every session.
 
-Planned: 2026-12-17 · Budget: 8–12 effective hours · Used: ~9 h
+Planned: 2026-12-17 · Budget: 8–12 effective hours · Used: ~9.5 h
 
 ## Current state
 
@@ -10,13 +10,17 @@ Planning done: product, backlog and decisions written. Repo: https://github.com/
 
 ## Next step
 
-B8 (PR #21) and B9 (PR #22) merged; their migrations (`am_i_owner`, `cancel_appointment`) are applied and SQL tests 7/7 PASS. Both stay unticked until the real checks in L1 (login with the owner's password; real cancellation, e.g. test appointment id 115).
+B8, B9, B10 merged into `main` (PRs #21, #22, #23); their migrations are applied and SQL tests 7/7 PASS. L1 (local manual test round) is in progress, interrupted on 2026-12-19/20.
 
-B10 in progress on local branch `b10-settings` (not pushed). Done locally, frontend only (no migration: the grants and RLS from B3/B5 already cover services, business hours and the slot step): `/admin/ajustes` with services (create, edit, activate/deactivate, delete; a used service is refused by the FK and explained), weekly hours (per-day open/closed, closing after opening, upsert + delete), slot step 15/30 (new bookings only), and a list of active future appointments left outside the new hours (kept, informational). 81 unit tests (the API is mocked: RLS and grants are checked for real only in L1); `verify.ps1` PASS (.NET SKIP).
+L1 checked so far (real hosted DB, `npm start`):
+- `/admin` without a session redirects to `/login`; a wrong password shows "Email o contraseña incorrectos." (PASS).
+- Real owner login PASS. The original owner user's password was unknown, so a second Auth user `manuovadia+dueno@gmail.com` was created in the Supabase dashboard by the owner and added to `public.owners` (one row, owner approved); both users are owners now (`owners` = 2 rows). Decide in R3 whether to remove the original user.
+- Agenda reads the day's appointments with real RLS (PASS). Cancelling the test appointment id 115 through `cancel_appointment` PASS: it shows "Cancelado", stays in the history and no longer offers a cancel button.
+- Settings page reads services, hours and step with real RLS (PASS). Creating a service ("Barba (demo)" 20 min $5000) PASS.
 
-Left for B10: real check in the browser (L1); tick B10; push/PR/merge. Then L1, R3, B11, B12.
+L1 left: edit and delete that test service (delete must work, it has no appointments); activate/deactivate; open Saturday and close it again; step 30 -> 15 -> 30; delete of a used service must be refused with the explanation; public page at desktop and 375 px reflecting the changes and the freed 10:00 slot; sign-out and expired session. Current hosted data: services "Barba (demo)" (leftover test, delete it), "Color (demo)", "Corte de pelo (demo)"; hours Mon–Fri 09:00–18:00; step 30; appointment 115 cancelled. Then tick B8, B9, B10 and L1; then R3, B11, B12.
 
-Demo data on the hosted DB (loaded 2026-12-19 with owner approval): services "Corte de pelo (demo)" and "Color (demo)"; hours Mon–Fri 09:00–18:00; one test appointment (id 115, Monday 2026-12-21 10:00, "Prueba Demo") until B9 can cancel it.
+Demo data on the hosted DB: loaded 2026-12-19 with owner approval (see the L1 list above for the current state).
 
 Deferred from the R2 review (see `BACKLOG.md`): I3 as optional B14, I6/M2/M3/M7 in B12, I7 in B11.
 
@@ -50,10 +54,11 @@ Deferred from the R2 review (see `BACKLOG.md`): I3 as optional B14, I6/M2/M3/M7 
 | 2026-12-19 | ~0.75 | Demo data, first real booking, R2 close, B8 code and tests (approximate) |
 | 2026-12-19 | ~0.75 | B8 migration and merge, B9 code and tests (approximate) |
 | 2026-12-19 | ~0.75 | B9 migration and merge, B10 code and tests (approximate) |
+| 2026-12-19 | ~0.5 | L1 partial: login, cancellation, settings read/create (approximate) |
 
 Remaining mandatory estimate after R2 review: ~5–7.5 h (R2 review, owner-approved 2026-12-19; backlog items added to B8, B9, B11, B12 and optional B14).
 
-Total effective hours: ~9
+Total effective hours: ~9.5
 
 ## Commercial evaluation
 
