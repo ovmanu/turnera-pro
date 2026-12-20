@@ -2,7 +2,7 @@
 
 Owner: **development session**. Updated at the end of every session.
 
-Planned: 2026-12-17 · Budget: 8–12 effective hours · Used: ~9.5 h
+Planned: 2026-12-17 · Budget: 8–12 effective hours · Used: ~10.5 h
 
 ## Current state
 
@@ -10,17 +10,11 @@ Planning done: product, backlog and decisions written. Repo: https://github.com/
 
 ## Next step
 
-B8, B9, B10 merged into `main` (PRs #21, #22, #23); their migrations are applied and SQL tests 7/7 PASS. L1 (local manual test round) is in progress, interrupted on 2026-12-19/20.
+B8, B9, B10 and L1 are done and ticked (2026-12-20). **R3 is next: owner review before going public (stop here).** Then B11 (CI and deploy) and B12 (close).
 
-L1 checked so far (real hosted DB, `npm start`):
-- `/admin` without a session redirects to `/login`; a wrong password shows "Email o contraseña incorrectos." (PASS).
-- Real owner login PASS. The original owner user's password was unknown, so a second Auth user `manuovadia+dueno@gmail.com` was created in the Supabase dashboard by the owner and added to `public.owners` (one row, owner approved); both users are owners now (`owners` = 2 rows). Decide in R3 whether to remove the original user.
-- Agenda reads the day's appointments with real RLS (PASS). Cancelling the test appointment id 115 through `cancel_appointment` PASS: it shows "Cancelado", stays in the history and no longer offers a cancel button.
-- Settings page reads services, hours and step with real RLS (PASS). Creating a service ("Barba (demo)" 20 min $5000) PASS.
+L1 result (real hosted DB, `npm start`, owner typed the password): PASS on `/admin` redirect without session, wrong password message, real login (session survives a reload), sign-out (then `/admin` asks for login again), agenda read with RLS, cancellation of test appointment 115 through `cancel_appointment` (kept as "Cancelado", slot freed on the public page), settings read, service create/edit/deactivate/activate/delete, a used service refused with the explanation (database 409), weekly hours (Saturday opened 10:00–13:00 and closed again), slot step 30 → 15 (public grid every 15 min) → 30, inactive service hidden from the public page, public page at 375 px with real data (no horizontal overflow). Finding fixed: on a phone the owner email in the agenda header wrapped badly (CSS only). Not exercised against the real DB: expired session mid-use (covered by unit tests: re-check on auth events and redirect). Hosted data now: services "Color (demo)" and "Corte de pelo (demo)", hours Mon–Fri 09:00–18:00, step 30, appointment 115 cancelled; 2 owners (see below).
 
-L1 left: edit and delete that test service (delete must work, it has no appointments); activate/deactivate; open Saturday and close it again; step 30 -> 15 -> 30; delete of a used service must be refused with the explanation; public page at desktop and 375 px reflecting the changes and the freed 10:00 slot; sign-out and expired session. Current hosted data: services "Barba (demo)" (leftover test, delete it), "Color (demo)", "Corte de pelo (demo)"; hours Mon–Fri 09:00–18:00; step 30; appointment 115 cancelled. Then tick B8, B9, B10 and L1; then R3, B11, B12.
-
-Demo data on the hosted DB: loaded 2026-12-19 with owner approval (see the L1 list above for the current state).
+For R3 the owner should look at: (1) frontend config and keys (only the publishable key); (2) effective Auth settings on the hosted project: sign-ups must be disabled (not verified yet), site URL / redirect URLs for the deploy; (3) the two owner users: the original `manuovadia@gmail.com` (password unknown) and `manuovadia+dueno@gmail.com`: decide whether to remove the original from `owners` or delete it; (4) the public RPC surface: `am_i_owner`, `cancel_appointment`, `book_appointment`, `get_available_slots`, `list_active_services` and the Supabase advisor warnings; (5) deploy plan for B11 (GitHub Pages, hash routing, base href).
 
 Deferred from the R2 review (see `BACKLOG.md`): I3 as optional B14, I6/M2/M3/M7 in B12, I7 in B11.
 
@@ -55,10 +49,11 @@ Deferred from the R2 review (see `BACKLOG.md`): I3 as optional B14, I6/M2/M3/M7 
 | 2026-12-19 | ~0.75 | B8 migration and merge, B9 code and tests (approximate) |
 | 2026-12-19 | ~0.75 | B9 migration and merge, B10 code and tests (approximate) |
 | 2026-12-19 | ~0.5 | L1 partial: login, cancellation, settings read/create (approximate) |
+| 2026-12-20 | ~0.5 | L1 finished and closed (approximate) |
 
 Remaining mandatory estimate after R2 review: ~5–7.5 h (R2 review, owner-approved 2026-12-19; backlog items added to B8, B9, B11, B12 and optional B14).
 
-Total effective hours: ~9.5
+Total effective hours: ~10.5
 
 ## Commercial evaluation
 
