@@ -10,20 +10,15 @@ Planning done: product, backlog and decisions written. Repo: https://github.com/
 
 ## Next step
 
-B1–B10 and L1 done and merged. **R3 review received (external, 2026-12-20): no critical finding; nothing blocks B11 preparation, publishing waits for the owner's R3 actions below.** R3 is closed when the owner has done the dashboard steps and decided the login origin.
+B11 is done (2026-12-20): CI passes on PR and on `main`, the demo is live at https://ovmanu.github.io/turnera-pro/ (GitHub Pages, source GitHub Actions, HTTPS enforced).
 
-Applied locally in `r3-fix` (docs/frontend only, no remote change): owner emails removed from the docs (I2; they remain in git history, not rewritten); gitleaks allowlist anchored on the extracted secret and limited to `web/.angular/cache/`, checked with synthetic samples (M1); BACKLOG/B14 wording fixes (M4); demo hint near the booking fields and browser autofill off for name and phone (I5).
+Smoke test on the deployed URL (all PASS): HTTPS, assets and real catalog load without console errors; booking made at 375 px with fictitious data (confirmation shown); the slot is no longer offered on a fresh load; `/#/admin` without a session goes to `/#/login`, also after a reload; owner login (typed by the owner) shows the booking once with the right service, time and phone; cancellation shows "Cancelado"; sign-out then `/#/admin` asks for login again; the cancelled slot is offered again on the public page. Not covered: reload of `/#/admin` while signed in on the deployed URL (covered locally in L1).
 
-Needs the owner (nothing done without approval):
-1. Supabase dashboard (I4): sign-ups off, anonymous sign-ins off, manual linking off, Email provider on, Confirm Email on, password minimum length, Site URL / Redirect URLs for the deploy; leaked-password protection is a paid-plan feature (accept the warning on Free).
-2. Owners (I1): confirm the active account works in a private window, then remove only the original account's row from `public.owners` (Table Editor, or an approved SQL delete); optionally delete that user from Auth afterwards.
-3. Decide where the owner logs in (I3): see "Blockers and questions for product".
-4. Optional read-only catalog checks (the SQL in the R3 report) to compare grants and policies with the migrations.
-5. Approve a migration that drops the redundant owner UPDATE policy on `appointments` (M2).
+R3 dashboard steps done by Claude with the owner's written approval and checked by reloading the dashboard: sign-ups off, anonymous sign-ins off, manual linking off, Confirm email on, minimum password length 6 → 12, Site URL set to the Pages URL, no redirect URLs. Leaked-password protection stays off (needs the Pro plan; accepted). Hosted data left by the smoke test: one cancelled appointment on 2026-12-22 14:00 ("Prueba Humo", fictitious).
 
-B11 prepared on branch `b11-ci` (2026-12-20, not pushed): `.github/workflows/ci.yml`, hash routing, README Deploy section, DECISIONS entry (login origin option A chosen by default as the owner delegated the form; abuse protection deliberately out of scope for the demo). Verified locally: production build with `--base-href /turnera-pro/` (base correct, no source maps, no secret-looking values), the artifact checks and both gitleaks commands from the workflow, `verify.ps1`. NOT verified: the workflow itself (it has never run on GitHub) and the deployed smoke test. To finish B11: owner approves push and PR, merges, sets Settings > Pages > Source = GitHub Actions, then the first deploy and the smoke test run (book, agenda, cancel, sign-out, reload on `/#/admin`).
+Owners (R3 I1) done 2026-12-20 with the owner's approval: the original account's row was removed from `public.owners` (guarded delete, one row affected); `public.owners` now has a single row, the active account, whose login was confirmed on the deployed URL. The original Auth user still exists without owner rights (deleting it from Auth is optional). R3 minor finding M2 done 2026-12-20 with the owner's approval: migration `20261220060000_r3_drop_owner_update_policy.sql` applied to the hosted project (the redundant owner UPDATE policy on `appointments` is gone; only the owner SELECT policy remains) and `test-db.ps1 -Yes` passed 7/7 afterwards (all rolled back).
 
-Then B11 with the R3 plan (hash routing, `--base-href /turnera-pro/`, CI with every control mandatory, deploy only from main, smoke test on the deployed URL) and B12 (limitations listed in the R3 report).
+Next: B12 (close: README with live URL and limitations from the R3 report, real hours, retrospective). B13 and B14 are optional.
 
 Deferred from the R2 review (see `BACKLOG.md`): I3 as optional B14, I6/M2/M3/M7 in B12, I7 in B11.
 
