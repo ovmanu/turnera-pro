@@ -24,6 +24,12 @@ Deferred from the R2 review (see `BACKLOG.md`): I3 as optional B14, I6/M2/M3/M7 
 
 None open. Decided: login origin = GitHub Pages with the caveat documented (`DECISIONS.md` 2026-12-20, `PRODUCT.md`); abuse protection out of scope for the demo (a real product would ask for a deposit). Existing GitHub issues #5–#12 keep their original criteria (the sync script does not update issues); `BACKLOG.md` is the source of truth.
 
+## Manual check of B13 and B14 on the deployed URL (2026-12-20, next day)
+
+PASS: B13 phone booking (screen, booking, one entry in the agenda with the right data, cancellation, slot freed on the public page); B14 (after the owner changed the price from another tab the booking was not made, the list showed the new price, name and phone were kept, booking with the new selection worked; price restored to 8000). Test data left: cancelled appointments "Prueba Telefono" and "Prueba Precio" on 2026-12-22 15:00.
+
+Bug found: reloading or opening `/#/admin/ajustes` or `/#/admin/reservar` directly with an active owner session ended on `/#/admin`. Cause: `AuthService.refresh()` released `whenReady` even when its result was discarded because a newer check had started (supabase-js emits an auth event on a cold load), so the guard saw "initializing", sent the owner to `/login`, and the login page then redirected to `/admin`. Fix: only the latest check releases `whenReady`; regression test added (91 tests). Needs a deployed re-check after merge.
+
 ## Open issues and temporary shortcuts
 
 - Supabase advisors: the one WARN left on Auth is "Leaked password protection disabled": it needs a paid plan, accepted (R3).

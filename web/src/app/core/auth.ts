@@ -58,7 +58,9 @@ export class AuthService {
     } catch {
       next = { kind: 'error', email };
     }
-    if (check === this.checks) this._state.set(next);
+    // A superseded check must not release `whenReady`: the newer check will, with the right state.
+    if (check !== this.checks) return;
+    this._state.set(next);
     this.resolveReady();
   }
 
