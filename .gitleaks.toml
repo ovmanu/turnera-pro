@@ -7,11 +7,10 @@ useDefault = true
 
 [[allowlists]]
 description = "Supabase publishable key (public by design)"
-regexTarget = "match"
-regexes = ['''sb_publishable_[A-Za-z0-9_-]+''']
+regexes = ['''^sb_publishable_[A-Za-z0-9_-]+$''']
 
 # Angular's build/test cache is generated, git-ignored and never committed; gitleaks `dir` does
 # not read .gitignore and flags a cache manifest key (a source file path) as a "generic-api-key".
 [[allowlists]]
 description = "Generated Angular cache (git-ignored)"
-paths = ['''(^|/)\.angular/cache/''']
+paths = ['''(^|[\\/])web[\\/]\.angular[\\/]cache[\\/]''']

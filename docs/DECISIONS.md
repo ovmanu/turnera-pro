@@ -2,6 +2,16 @@
 
 Short records of decisions that are costly to reverse. Newest first.
 
+## 2026-12-20 — R3 outcome: deploy and login origin
+- Context: external R3 review found no critical issue. Open points were where the owner logs in, how CI/deploy is built and how much abuse protection a fictitious demo needs.
+- Decisions:
+  - Login origin: the full demo (booking and owner panel) is served from GitHub Pages (`ovmanu.github.io/turnera-pro`). The password goes from the browser to Supabase, not to GitHub, but GitHub advises against Pages for sensitive operations and the session lives in localStorage of an origin shared by every project of the account. Accepted for a demo with fictitious data, a password used only here, and sign-out when done; documented as a limitation in B12. Revisit if the lab ever serves real customers (isolated origin, own domain).
+  - Hash routing (`withHashLocation`) and `--base-href /turnera-pro/`; no `404.html` copy (it would answer HTTP 404).
+  - CI: official actions pinned to full commit SHAs; gitleaks installed from the official release with a verified SHA-256 instead of `gitleaks-action` (its own license, outbound license check); deploy job separate, only on `main`, with `pages: write` and `id-token: write` only there; no Supabase credentials in CI; no SQL tests against the hosted project from CI.
+  - Abuse of the public booking: no CAPTCHA or rate limit for this demo (owner: a real product would ask for a deposit or similar). Mitigation: demo notice on the form, no browser autofill of name/phone, manual cleanup, deactivate services from Settings if abused.
+  - Leaked-password protection is a paid-plan Auth feature: warning accepted on the free plan.
+- Consequences: R3 dashboard steps (sign-ups off, remove the original owner row, URLs) are the owner's; B12 lists the limitations.
+
 ## 2026-12-19 — Owner check for the UI: `am_i_owner()`; session state is routing only
 - Context: B8 needs the browser to know whether the signed-in user is the owner. `private.is_owner()` is not callable through the Data API.
 - Options: (a) read `owners` from the frontend (needs a SELECT grant and policy); (b) a small RPC `public.am_i_owner()` that wraps `private.is_owner()`.

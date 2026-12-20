@@ -28,6 +28,12 @@ Opens on http://localhost:4200.
 
 Runs build, tests (Vitest), lint (angular-eslint), `npm audit` and gitleaks (if installed). Or one by one inside `web/`: `npm run build`, `npm test -- --watch=false`, `npm run lint`.
 
+## Deploy
+
+`.github/workflows/ci.yml` runs on every push and pull request: install from the lockfile, production build with `--base-href /turnera-pro/`, tests, lint and Prettier, `npm audit --omit=dev --audit-level=high`, gitleaks (pinned release, checksum verified, working tree and history) and a check of the built artifact (base href, no source maps, no secret-looking values). Any failing or missing step fails the run. Only a push to `main` publishes `web/dist/turnera-pro/browser/` to GitHub Pages (job `deploy`, environment `github-pages`); pull requests never deploy. The app uses hash routes (`/#/`, `/#/login`, `/#/admin`) so reloads work on Pages without a 404 fallback. No secrets are needed: the Supabase URL and the publishable key are public by design and live in `web/src/app/core/supabase-config.ts`.
+
+One-time setup by the owner: GitHub repository Settings > Pages > Source = GitHub Actions, then Enforce HTTPS. Database migrations are never run by the deploy.
+
 ## Sync backlog to GitHub issues
 
 ```powershell

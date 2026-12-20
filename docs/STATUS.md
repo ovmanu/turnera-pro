@@ -10,17 +10,26 @@ Planning done: product, backlog and decisions written. Repo: https://github.com/
 
 ## Next step
 
-B8, B9, B10 and L1 are done and ticked (2026-12-20). **R3 is next: owner review before going public (stop here).** Then B11 (CI and deploy) and B12 (close).
+B1–B10 and L1 done and merged. **R3 review received (external, 2026-12-20): no critical finding; nothing blocks B11 preparation, publishing waits for the owner's R3 actions below.** R3 is closed when the owner has done the dashboard steps and decided the login origin.
 
-L1 result (real hosted DB, `npm start`, owner typed the password): PASS on `/admin` redirect without session, wrong password message, real login (session survives a reload), sign-out (then `/admin` asks for login again), agenda read with RLS, cancellation of test appointment 115 through `cancel_appointment` (kept as "Cancelado", slot freed on the public page), settings read, service create/edit/deactivate/activate/delete, a used service refused with the explanation (database 409), weekly hours (Saturday opened 10:00–13:00 and closed again), slot step 30 → 15 (public grid every 15 min) → 30, inactive service hidden from the public page, public page at 375 px with real data (no horizontal overflow). Finding fixed: on a phone the owner email in the agenda header wrapped badly (CSS only). Not exercised against the real DB: expired session mid-use (covered by unit tests: re-check on auth events and redirect). Hosted data now: services "Color (demo)" and "Corte de pelo (demo)", hours Mon–Fri 09:00–18:00, step 30, appointment 115 cancelled; 2 owners (see below).
+Applied locally in `r3-fix` (docs/frontend only, no remote change): owner emails removed from the docs (I2; they remain in git history, not rewritten); gitleaks allowlist anchored on the extracted secret and limited to `web/.angular/cache/`, checked with synthetic samples (M1); BACKLOG/B14 wording fixes (M4); demo hint near the booking fields and browser autofill off for name and phone (I5).
 
-For R3 the owner should look at: (1) frontend config and keys (only the publishable key); (2) effective Auth settings on the hosted project: sign-ups must be disabled (not verified yet), site URL / redirect URLs for the deploy; (3) the two owner users: the original `manuovadia@gmail.com` (password unknown) and `manuovadia+dueno@gmail.com`: decide whether to remove the original from `owners` or delete it; (4) the public RPC surface: `am_i_owner`, `cancel_appointment`, `book_appointment`, `get_available_slots`, `list_active_services` and the Supabase advisor warnings; (5) deploy plan for B11 (GitHub Pages, hash routing, base href).
+Needs the owner (nothing done without approval):
+1. Supabase dashboard (I4): sign-ups off, anonymous sign-ins off, manual linking off, Email provider on, Confirm Email on, password minimum length, Site URL / Redirect URLs for the deploy; leaked-password protection is a paid-plan feature (accept the warning on Free).
+2. Owners (I1): confirm the active account works in a private window, then remove only the original account's row from `public.owners` (Table Editor, or an approved SQL delete); optionally delete that user from Auth afterwards.
+3. Decide where the owner logs in (I3): see "Blockers and questions for product".
+4. Optional read-only catalog checks (the SQL in the R3 report) to compare grants and policies with the migrations.
+5. Approve a migration that drops the redundant owner UPDATE policy on `appointments` (M2).
+
+B11 prepared on branch `b11-ci` (2026-12-20, not pushed): `.github/workflows/ci.yml`, hash routing, README Deploy section, DECISIONS entry (login origin option A chosen by default as the owner delegated the form; abuse protection deliberately out of scope for the demo). Verified locally: production build with `--base-href /turnera-pro/` (base correct, no source maps, no secret-looking values), the artifact checks and both gitleaks commands from the workflow, `verify.ps1`. NOT verified: the workflow itself (it has never run on GitHub) and the deployed smoke test. To finish B11: owner approves push and PR, merges, sets Settings > Pages > Source = GitHub Actions, then the first deploy and the smoke test run (book, agenda, cancel, sign-out, reload on `/#/admin`).
+
+Then B11 with the R3 plan (hash routing, `--base-href /turnera-pro/`, CI with every control mandatory, deploy only from main, smoke test on the deployed URL) and B12 (limitations listed in the R3 report).
 
 Deferred from the R2 review (see `BACKLOG.md`): I3 as optional B14, I6/M2/M3/M7 in B12, I7 in B11.
 
 ## Blockers and questions for product
 
-- None. The R1 decisions and the reviewer's questions were resolved on 2026-12-19, mostly by the owner and the rest by delegation (see `PRODUCT.md` and `DECISIONS.md`).
+- **Login origin (R3 I3), owner decision needed before B11.** The login form would be served from GitHub Pages (`ovmanu.github.io`, an origin shared by every project of that account). The password goes from the browser to Supabase, not to GitHub, but GitHub's documentation advises against Pages for sensitive operations such as passwords, and the session sits in localStorage of a shared origin. Options: (A) full demo on Pages with the caveat documented, a password used only for this demo, a dedicated browser profile and sign-out when done; (B) Pages serves the public booking only and the owner administers from localhost against the same Supabase (changes B11's smoke-test acceptance); (C) another free static host with an isolated origin (an extra account). Development recommendation: A for a fictitious-data lab, documenting the limitation in B12. The owner decides.
 - Existing GitHub issues #5–#12 keep their original criteria (the sync script does not update issues); `BACKLOG.md` is the source of truth.
 
 ## Open issues and temporary shortcuts
