@@ -3,9 +3,11 @@ import {
   Component,
   computed,
   inject,
+  input,
   OnInit,
   signal,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import {
   addDays,
   BOOKING_HORIZON_DAYS,
@@ -29,15 +31,23 @@ const errorMessages: Record<string, string> = {
     'No pudimos confirmar si tu turno quedó reservado. Actualizamos los horarios: revisalos antes de intentar de nuevo.',
 };
 
-/** Public booking page: service -> date -> free slot -> name and phone -> confirmation. */
+/**
+ * Public booking page: service -> date -> free slot -> name and phone -> confirmation.
+ * With `owner` set (B13, route behind the owner guard) the same flow lets the signed-in owner
+ * book a phone appointment; the database rules and errors are exactly the same.
+ */
 @Component({
   selector: 'app-booking-page',
+  imports: [RouterLink],
   templateUrl: './booking-page.html',
   styleUrl: './booking-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BookingPage implements OnInit {
   private readonly api = inject(BookingApi);
+
+  /** True when the owner books on behalf of a customer (changes only the wording and links). */
+  readonly owner = input(false);
 
   readonly minDate = businessToday();
   readonly maxDate = addDays(this.minDate, BOOKING_HORIZON_DAYS);

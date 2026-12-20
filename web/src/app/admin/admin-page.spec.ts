@@ -54,6 +54,11 @@ describe('AdminPage', () => {
     expect(el.textContent).toContain('Corte');
   });
 
+  it('links to the phone booking screen (B13)', async () => {
+    const { el } = await create();
+    expect(el.querySelector('a[href="/admin/reservar"]')?.textContent).toContain('Reservar turno');
+  });
+
   it('shows an empty day, and an error with retry', async () => {
     api.listDay.mockResolvedValueOnce([]);
     const { fixture, page, el } = await create();
