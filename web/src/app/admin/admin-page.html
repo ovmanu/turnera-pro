@@ -45,6 +45,9 @@
                 <br />
                 {{ item.customer_name }} ·
                 <a [href]="'tel:' + item.customer_phone">{{ item.customer_phone }}</a>
+                @if (item.customer_email) {
+                  · <a [href]="'mailto:' + item.customer_email">{{ item.customer_email }}</a>
+                }
               </div>
               @if (confirming() === item.id) {
                 <div class="confirm" role="group" aria-label="Confirmar cancelación">

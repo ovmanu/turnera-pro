@@ -63,12 +63,14 @@ export class BookingApi {
     startsAt: string,
     customerName: string,
     customerPhone: string,
+    customerEmail = '',
   ): Promise<Confirmation> {
     const { data, error } = await this.supabase.rpc('book_appointment', {
       p_service_id: serviceId,
       p_starts_at: startsAt,
       p_customer_name: customerName,
       p_customer_phone: customerPhone,
+      p_customer_email: customerEmail.trim() || null,
     });
     if (error) throw toBookingError(error);
     const rows = (data ?? []) as Confirmation[];

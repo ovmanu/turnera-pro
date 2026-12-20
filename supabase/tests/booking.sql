@@ -35,7 +35,7 @@ begin
   insert into public.services (name, duration_minutes, price, active) values ('__off__', 30, 1000, false) returning id into svc_off;
 
   -- 1. The confirmation exposes service and times only.
-  res := pg_get_function_result('public.book_appointment(bigint, timestamptz, text, text)'::regprocedure);
+  res := pg_get_function_result('public.book_appointment(bigint, timestamptz, text, text, text)'::regprocedure);
   if res <> 'TABLE(service_name text, starts_at timestamp with time zone, ends_at timestamp with time zone)' then
     raise exception 'FAIL 1: confirmation columns are %', res;
   end if;

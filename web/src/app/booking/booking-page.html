@@ -126,7 +126,9 @@
             <h2>3. Datos del cliente</h2>
           } @else {
             <h2>3. Tus datos</h2>
-            <p class="muted">Es una demo: usá datos ficticios, no ingreses teléfonos reales.</p>
+            <p class="muted">
+              Es una demo: usá datos ficticios, no ingreses teléfonos ni emails reales.
+            </p>
           }
           <label class="field">
             <span>Nombre</span>
@@ -153,6 +155,26 @@
               (input)="customerPhone.set($any($event.target).value)"
             />
           </label>
+          <label class="field">
+            <span>Email{{ owner() ? ' (opcional)' : '' }}</span>
+            <input
+              name="email"
+              type="email"
+              autocomplete="off"
+              maxlength="254"
+              placeholder="nombre@ejemplo.com"
+              [required]="!owner()"
+              [value]="customerEmail()"
+              [readOnly]="submitting()"
+              (input)="customerEmail.set($any($event.target).value)"
+            />
+          </label>
+          @if (!owner()) {
+            <p class="muted small">
+              Lo guardamos solo para que el local pueda contactarte por este turno. En esta demo no
+              se envían emails.
+            </p>
+          }
           <button type="submit" class="primary" [disabled]="!canSubmit()">
             {{ submitting() ? 'Reservando…' : 'Reservar ' + formatTime(slot()!) }}
           </button>

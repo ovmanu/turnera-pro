@@ -7,6 +7,7 @@ export interface AgendaItem {
   service_name: string;
   customer_name: string;
   customer_phone: string;
+  customer_email: string | null;
   starts_at: string;
   ends_at: string;
   status: 'active' | 'cancelled';
@@ -39,7 +40,9 @@ export class AgendaApi {
     const { start, end } = businessDayRange(date);
     const { data, error } = await this.supabase
       .from('appointments')
-      .select('id, service_name, customer_name, customer_phone, starts_at, ends_at, status')
+      .select(
+        'id, service_name, customer_name, customer_phone, customer_email, starts_at, ends_at, status',
+      )
       .gte('starts_at', start)
       .lt('starts_at', end)
       .order('starts_at');

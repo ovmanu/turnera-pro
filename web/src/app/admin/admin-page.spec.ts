@@ -15,6 +15,7 @@ function item(over: Partial<AgendaItem>): AgendaItem {
     service_name: 'Corte',
     customer_name: 'Ana',
     customer_phone: '1155551234',
+    customer_email: 'ana@example.com',
     starts_at: future,
     ends_at: future,
     status: 'active',
@@ -52,6 +53,7 @@ describe('AdminPage', () => {
     expect(api.listDay).toHaveBeenCalledWith(page.date());
     expect(el.textContent).toContain('Ana');
     expect(el.textContent).toContain('Corte');
+    expect(el.querySelector('a[href="mailto:ana@example.com"]')).not.toBeNull();
   });
 
   it('does not repeat the owner menu links or sign-out (they live in the header, B21)', async () => {
