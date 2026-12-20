@@ -7,11 +7,23 @@ import { SUPABASE } from './supabase';
 
 type AuthCallback = (event: string) => void;
 
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((res) => {
+    resolve = res;
+  });
+  return { promise, resolve };
+}
+
 function setup(options: {
   session?: { user: { email: string } } | null;
   sessionError?: unknown;
   rpc?: { data: unknown; error: unknown };
   signIn?: { error: unknown };
+  getSession?: () => Promise<{
+    data: { session: { user: { email: string } } | null };
+    error: unknown;
+  }>;
 }) {
   let callback: AuthCallback = () => undefined;
   const client = {
@@ -19,10 +31,13 @@ function setup(options: {
       onAuthStateChange: vi.fn((cb: AuthCallback) => {
         callback = cb;
       }),
-      getSession: vi.fn(async () => ({
-        data: { session: options.session ?? null },
-        error: options.sessionError ?? null,
-      })),
+      getSession: vi.fn(
+        options.getSession ??
+          (async () => ({
+            data: { session: options.session ?? null },
+            error: options.sessionError ?? null,
+          })),
+      ),
       signInWithPassword: vi.fn(async () => options.signIn ?? { error: null }),
       signOut: vi.fn(async () => ({ error: null })),
     },
@@ -84,6 +99,30 @@ describe('AuthService', () => {
     await auth.signOut();
     expect(client.auth.signOut).toHaveBeenCalled();
     expect(auth.state()).toEqual({ kind: 'signed-out' });
+  });
+
+  it('does not report ready from a superseded check (reload on a deep link)', async () => {
+    // On a cold load supabase-js can emit an auth event (token refresh) while the first check is
+    // still running. The first check is then discarded; ready must wait for the newer one,
+    // otherwise the guard sees "initializing" and bounces the owner to /login.
+    const session = { user: { email: 'o@x.com' } };
+    const first = deferred<{ data: { session: typeof session }; error: null }>();
+    const second = deferred<{ data: { session: typeof session }; error: null }>();
+    const queue = [first.promise, second.promise];
+    const { auth, emit } = setup({
+      rpc: { data: true, error: null },
+      getSession: () => queue.shift()!,
+    });
+    let settled: unknown = null;
+    void auth.whenReady().then((state) => (settled = state));
+    emit('TOKEN_REFRESHED');
+    await new Promise((resolve) => setTimeout(resolve));
+    first.resolve({ data: { session }, error: null });
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(settled).toBeNull();
+    second.resolve({ data: { session }, error: null });
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(settled).toEqual({ kind: 'owner', email: 'o@x.com' });
   });
 
   it('re-checks when the auth state changes (e.g. session expired elsewhere)', async () => {
