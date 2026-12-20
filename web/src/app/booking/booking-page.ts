@@ -27,6 +27,8 @@ const errorMessages: Record<string, string> = {
   OUTSIDE_HOURS: 'Ese horario ya no está disponible. Elegí otro de la lista actualizada.',
   INVALID_SERVICE: 'Ese servicio ya no está disponible. Elegí otro.',
   INVALID_INPUT: 'Revisá los datos: nombre de 1 a 100 caracteres y un teléfono de 8 a 15 dígitos.',
+  SERVICE_CHANGED:
+    'El precio o la duración de ese servicio cambió. Actualizamos la lista: elegí el servicio de nuevo.',
   UNKNOWN:
     'No pudimos confirmar si tu turno quedó reservado. Actualizamos los horarios: revisalos antes de intentar de nuevo.',
 };
@@ -152,6 +154,13 @@ export class BookingPage implements OnInit {
     this.submitting.set(true);
     this.message.set(null);
     try {
+      if (await this.serviceChanged(service)) {
+        this.message.set(errorMessages['SERVICE_CHANGED']);
+        this.service.set(null);
+        this.slot.set(null);
+        this.slots.set([]);
+        return;
+      }
       const confirmation = await this.api.book(
         service.id,
         slot,
@@ -178,6 +187,29 @@ export class BookingPage implements OnInit {
     } finally {
       this.submitting.set(false);
     }
+  }
+
+  /**
+   * B14: the owner may change a price or duration while the customer is choosing. Before booking,
+   * re-read the catalog; if the chosen service differs, refresh the list and ask for a new
+   * selection. A failed refresh does not block the booking (the database has the last word and
+   * applies its current values). A service that disappeared falls through to INVALID_SERVICE.
+   */
+  private async serviceChanged(chosen: Service): Promise<boolean> {
+    let fresh: Service[];
+    try {
+      fresh = await this.api.listServices();
+    } catch {
+      return false;
+    }
+    const current = fresh.find((s) => s.id === chosen.id);
+    if (!current) return false;
+    if (current.duration_minutes === chosen.duration_minutes && current.price === chosen.price) {
+      return false;
+    }
+    this.services.set(fresh);
+    this.servicesState.set('ready');
+    return true;
   }
 
   startOver(): void {

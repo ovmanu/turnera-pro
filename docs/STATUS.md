@@ -2,7 +2,7 @@
 
 Owner: **development session**. Updated at the end of every session.
 
-Planned: 2026-12-17 · Budget: 8–12 effective hours · Used: ~13 h (approximate)
+Planned: 2026-12-17 · Budget: 8–12 effective hours · Used: ~13.25 h (approximate)
 
 ## Current state
 
@@ -10,7 +10,7 @@ Planning done: product, backlog and decisions written. Repo: https://github.com/
 
 ## Next step
 
-**MVP complete and live (2026-12-20): B1–B12, R1–R3 and L1 done.** https://ovmanu.github.io/turnera-pro/ (GitHub Pages, source GitHub Actions, HTTPS enforced). B13 (owner phone-booking screen at `/#/admin/reservar`, reusing the public booking component with an `owner` input and the same database rules) was done afterwards, on the owner's request; only B14 (reconfirm service changes) remains, optional and not started. B13 is covered by unit tests (86 passing); its deployed check needs the owner login and is listed in the PR.
+**MVP complete and live (2026-12-20): B1–B12, R1–R3 and L1 done.** https://ovmanu.github.io/turnera-pro/ (GitHub Pages, source GitHub Actions, HTTPS enforced). B13 (owner phone-booking screen at `/#/admin/reservar`, reusing the public booking component with an `owner` input and the same database rules) and B14 (the booking page re-reads the catalog before booking and asks to choose again if the price or duration changed) were done afterwards, on the owner's request. The whole backlog (B1–B14, R1–R3, L1) is done; unit tests 90 passing. Manual checks of B13 and B14 on the deployed URL are planned for the next day (they need the owner login). GitHub issues #8–#12 and #14 were closed and the project board shows B1–B13 as Done; B14 has no issue (the sync script was not rerun).
 
 What was verified on the deployed URL (smoke test, all PASS): HTTPS, assets and real catalog without console errors; booking at 375 px with fictitious data; the slot disappears on a fresh load; `/#/admin` without a session goes to `/#/login`, also after a reload; owner login (typed by the owner) shows the booking once with the right service, time and phone; cancellation shows "Cancelado"; sign-out then `/#/admin` asks for login again; the cancelled slot is offered again on the public page. Not covered on the deployed URL: reload of `/#/admin` while signed in (covered locally in L1) and a session that expires mid-use (unit tests only).
 
@@ -55,10 +55,11 @@ None open. Decided: login origin = GitHub Pages with the caveat documented (`DEC
 | 2026-12-20 | ~1 | B11: CI workflow, Pages deploy, Auth settings, smoke test, owner cleanup, policy migration (approximate) |
 | 2026-12-20 | ~0.5 | B12: README, limitations, retrospective (approximate) |
 | 2026-12-20 | ~0.5 | B13: owner phone-booking screen, SoftwareFactory proposals (approximate) |
+| 2026-12-20 | ~0.25 | B14: reconfirm service changes, backlog and issues cleanup (approximate) |
 
 Remaining mandatory estimate after R2 review: ~5–7.5 h (R2 review, owner-approved 2026-12-19; backlog items added to B8, B9, B11, B12 and optional B14).
 
-Total effective hours: ~13 (approximate). Original budget 8–12 h; estimate after R2 11.25–13.75 h without B13. Within the revised estimate, slightly above the original cap (the owner accepted going over to keep the complete MVP). Cost: 0.
+Total effective hours: ~13.25 (approximate). Original budget 8–12 h; estimate after R2 11.25–13.75 h without B13. Within the revised estimate, slightly above the original cap (the owner accepted going over to keep the complete MVP). Cost: 0.
 
 ## Commercial evaluation
 
